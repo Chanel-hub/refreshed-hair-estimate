@@ -146,7 +146,8 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
     if(A.notes && A.notes.trim()) p.push('Notes: ' + A.notes.trim().slice(0,200));
     return p.join(' | ');
   }
-  function bookUrl(min){ return (BOOK[min] && travel().ok) ? BOOK_BASE + BOOK[min] + '?estimate_summary=' + encodeURIComponent(summaryText()) : null; }
+  function holdMin(min){ return Math.max(120, min); }
+  function bookUrl(min){ var m = holdMin(min); return (BOOK[m] && travel().ok) ? 'https://refreshedhair.com/book?hrs=' + (m/60) + '&estimate_summary=' + encodeURIComponent(summaryText()) : null; }
   function waitUrl(){ return WAIT_URL + '?estimate_summary=' + encodeURIComponent(summaryText()) + (A.zip ? '&postal_code=' + A.zip : ''); }
   var STEPS = [];
   function setSteps(){
@@ -320,7 +321,7 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
   function bookCallout(e){
     var url = bookUrl(e.highMin);
     var btn = 'style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;margin-top:6px" target="_blank" rel="noopener"';
-    if(url) return '<div class="deposit"><b>Ready to book?</b><span class="note">Visits open Friday, January 15, 2027. Pick your day and time, and pay '+money(firstHourPrice())+' for your first hour to hold your spot. Any extra time is billed after your visit, and only if we need it.</span><a class="btn primary" '+btn+' href="'+url+'">Select a date and book</a></div>';
+    if(url) return '<div class="deposit"><b>Ready to book?</b><span class="note">Visits open Friday, January 15, 2027. We\'ll hold '+fmt(holdMin(e.highMin))+' for you. Pick your day and time, and pay '+money(firstHourPrice())+' for your first hour to hold your spot. Any extra time is billed after your visit, only if we need it, and we\'ll give you a heads up first.</span><a class="btn primary" '+btn+' href="'+url+'">Select a date and book</a></div>';
     return '<div class="deposit"><b>Let\'s find a way to get you in</b><span class="note">We\'ll look at your estimate and reach out with options for your visit. Send it over and we\'ll take it from there.</span><a class="btn primary" '+btn+' href="'+waitUrl()+'">Send my estimate</a></div>';
   }
   function renderResult(){
