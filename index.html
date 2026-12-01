@@ -229,7 +229,7 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
     } else if(id==='detangle'){
       html = head(step,'Would you like your hair detangled after the takedown?', A.style==='sewin' ? 'A basic detangle is included in your hour. If you plan to detangle at home, we will just take the hair down.' : 'A detangle is included in your estimate. If you would rather detangle at home, choose no and your estimate comes down.')
         + '<div class="opts">'
-        + opt('detangle','yes','Yes, detangle it','Included in your estimate')
+        + opt('detangle','yes','Yes, detangle it','It will be included in your estimate')
         + opt('detangle','no','No, just take it down','I will detangle it myself')
         + '</div>'
         + (A.detangle==='no' ? '<label style="display:flex;gap:10px;align-items:flex-start;margin-top:16px;line-height:1.4"><input type="checkbox" id="ack"'+(A.ack?' checked':'')+' style="margin-top:4px"><span>I am choosing not to have my hair detangled and I understand tangles may remain.</span></label>' + (ackError ? '<p class="note" style="color:#b3261e">Please check the box to continue.</p>' : '') : '');
