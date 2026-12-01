@@ -331,10 +331,10 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
       + '<div class="result"><h1>Here is your estimate</h1>'
       + '<div class="big"><div class="tile"><small>LIKELY TIME</small><b>'+timeTxt+'</b></div><div class="tile"><small>ESTIMATED PRICE</small><b>'+priceTxt+'</b></div></div>'
       + '<p class="note">Your price starts at '+(S.saleOff>0 ? '<s>'+money(S.firstHour)+'</s> '+money(firstHourPrice()) : money(firstHourPrice()))+' for the first hour at your home, with travel within our area, products and equipment included. After that it is '+money(S.extraHalf)+' for each additional half hour. This is an estimate, and we will do our best to stay within it. If something unexpected comes up, like hair that is tangled or matted, or more braids than estimated, it can take a little longer and there may be additional fees.</p>'
-      + travelNote() + '<div class="deposit"><b>Hold your visit with a '+money(deposit())+' deposit</b><span class="note">Your deposit covers your first hour and counts toward your total.</span></div>'
-      + '<div class="nav"><button class="btn ghost" data-act="restart" type="button">Start over</button>' + (bookUrl(e.highMin) ? '<a class="btn primary" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="'+bookUrl(e.highMin)+'">Choose your time</a>' : '<span class="note">'+(travel().ok ? 'This is a longer visit, so we will send you a custom quote and time.' : 'You are a little outside our current area, so we will reach out about options.')+'</span>') + '</div>'
-      + (bookUrl(e.highMin) ? '<p class="note">We hold '+fmt(e.highMin)+' for your visit, the top of your range, so there is no rush.</p>' : '')
-      + '<div class="deposit" style="border-color:var(--line)"><b>Not ready to book yet?</b><span class="note">Join the waitlist and we will save your estimate and reach out when it is time.</span><a class="btn ghost" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;margin-top:6px" target="_blank" rel="noopener" href="'+waitUrl()+'">Join the waitlist</a></div>'
+      + travelNote() + '<div class="deposit"><b>Visits launch January 2027</b><span class="note">Join the waitlist and we will save this estimate and email you the day visits open in your ZIP code. Nothing is booked or charged today.</span><a class="btn primary" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;margin-top:6px" target="_blank" rel="noopener" href="'+waitUrl()+'">Join the waitlist</a></div>'
+      + '<div class="nav"><button class="btn ghost" data-act="restart" type="button">Start over</button>' + '' + '</div>'
+      
+      
       + recap() + '</div>';
   }
 
