@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Takedown Estimator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#2E2236; --plum:#7A3E6B; --plum-deep:#5A2D4F; --lilac:#CDBBE0; --mist:#F1E8F6; --paper:#FAF6FB; --white:#FFFFFF; --line:#E2D6EA; --muted:#5A4A63;
+  --display:'Fraunces',Georgia,'Times New Roman',serif; --body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+body{padding:24px 16px 48px}
+.wrap{max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand span{font-family:var(--body);font-weight:800;font-size:22px;letter-spacing:-.2px;color:var(--ink)}
+.brand b{color:var(--plum)}
+.card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:20px}
+.progress{height:6px;background:var(--mist);border-radius:999px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--plum);border-radius:999px;transition:width .25s}
+.stepno{font-size:13px;font-weight:800;color:var(--plum);letter-spacing:.3px}
+h1,h2{font-family:var(--display);font-weight:800;line-height:1.15;letter-spacing:-.3px;margin:0;text-wrap:balance}
+h1{font-size:28px}
+h2{font-size:22px}
+.help{margin:0;color:var(--muted);font-size:15px}
+.opts{display:grid;gap:10px}
+.opt{display:block;cursor:pointer}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt .box{display:flex;flex-direction:column;gap:2px;border:2px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--white);transition:border-color .15s,background .15s}
+.opt .box strong{font-size:16px}
+.opt .box small{font-size:14px;color:var(--muted)}
+.opt:hover .box{border-color:var(--lilac)}
+.opt:has(input:checked) .box{border-color:var(--plum);background:var(--mist)}
+.opt:has(input:focus-visible) .box{outline:3px solid var(--plum);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.chip{border:2px solid var(--line);background:var(--white);color:var(--ink);font:700 15px var(--body);border-radius:999px;padding:8px 16px;cursor:pointer}
+.chip:hover{border-color:var(--lilac)}
+.chip.on{border-color:var(--plum);background:var(--mist)}
+input[type=number]{font:800 28px var(--body);width:140px;padding:10px 14px;border:2px solid var(--line);border-radius:14px;color:var(--ink);background:var(--white)}
+input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border-color:var(--plum)}
+.nav{display:flex;gap:10px;justify-content:space-between;align-items:center}
+.btn{font:800 16px var(--body);border-radius:999px;padding:14px 26px;border:2px solid var(--plum);cursor:pointer;min-height:48px}
+.btn.primary{background:var(--plum);color:#fff}
+.btn.primary:hover{background:var(--plum-deep);border-color:var(--plum-deep)}
+.btn.ghost{background:transparent;color:var(--plum)}
+.btn.ghost:hover{background:var(--mist)}
+.btn:focus-visible,.chip:focus-visible{outline:3px solid var(--plum);outline-offset:2px}
+.result{display:flex;flex-direction:column;gap:16px}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:var(--mist);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.tile small{font-size:13px;font-weight:800;color:var(--plum-deep);letter-spacing:.3px}
+.tile b{font-family:var(--display);font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.deposit{border:2px solid var(--plum);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.deposit b{font-size:18px}
+.note{font-size:14px;color:var(--muted);margin:0}
+.recap{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+.recap div{display:flex;justify-content:space-between;gap:12px}
+.recap span:last-child{color:var(--ink);font-weight:700;text-align:right}
+.msg{background:var(--mist);border-radius:12px;padding:12px 14px;font-size:14px;font-weight:700;color:var(--plum-deep)}
+@media (max-width:460px){.big{grid-template-columns:1fr}.card{padding:20px}}
+@media (prefers-reduced-motion:reduce){.progress i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <svg width="40" height="40" viewBox="0 0 72 72" role="img" aria-label="Refreshed Hair mark"><circle cx="36" cy="36" r="36" fill="#CDBBE0"/><path d="M20 54 C12 30 28 12 44 16 C59 20 58 42 44 42 C34 42 30 30 38 28" fill="none" stroke="#7A3E6B" stroke-width="5" stroke-linecap="round"/></svg>
+    <span>refreshed <b>hair</b></span>
+  </div>
+  <div class="card" id="card" aria-live="polite"></div>
+</div>
+<script>
+(function(){
+  var S = {
+    baseMin: 2,
+    size: {large:1, medium:1, small:1},
+    style: {braids:1, cornrows:1, locs:1.5, crochet:2.4, sewin:1, quick:1},
+    quick: {cap:45, hair:75},
+    sewin: {flat:60, bundle:15},
+    length: {shoulder:0.9, midback:1, waist:1.15, hip:1.3},
+    detangle: 30,
+    matting: {u4:0, w46:10, w68:20, w8:35},
+    trim: 0.2,
+    lowFactor: 0.9, highFactor: 1.15,
+    firstHour: 99, extraHalf: 50, saleOff: 0
+  };
+
+  var LABELS = {
+    style:{braids:'Box braids or twists',cornrows:'Cornrows',locs:'Faux locs',crochet:'Crochet braids',sewin:'Sew-in or weave',quick:'Quick weave'},
+    size:{large:'Large',medium:'Medium',small:'Small'},
+    length:{shoulder:'Shoulder length',midback:'Mid-back',waist:'Waist length',hip:'Hip length or longer'},
+    ext:{yes:'Yes, longer than mine',no:'About the same as mine',none:'No added hair',unsure:'Not sure'},
+    weeks:{u4:'Under 4 weeks',w46:'4 to 6 weeks',w68:'6 to 8 weeks',w8:'8 weeks or more'},
+    where:{home:'A house or apartment',business:'A business or office',other:'Somewhere else'}
+  };
+
+  LABELS.glue = {cap:'Glued onto a cap or net', hair:'Glued onto their own hair', unsure:'Not sure'};
+  LABELS.detangle = {yes:'Yes, detangle', no:'No, just take it down'};
+  LABELS.matted = {no:'No, it should be fine', yes:'Yes, I think so', unsure:'Not sure'};
+  LABELS.age = {u5:'Under 5', a58:'5 to 8', a912:'9 to 12', a1317:'13 to 17'};
+  var A = {style:'braids', count:50, size:'medium', length:'midback', ext:'yes', base:'yes', glue:'cap', detangle:'yes', ack:false, matted:'no', who:'adult', age:null, notes:'', weeks:'w46', where:'home', zip:''};
+
+  var HOME = [33.983,-84.323];
+  S.travel = {free:20, to1:30, fee1:35, to2:40, fee2:65, waiveHr:3};
+  var ZIPS = {30002:[33.772,-84.261],30004:[34.112,-84.302],30005:[34.078,-84.228],30008:[33.897,-84.592],30009:[34.077,-84.303],30011:[34.019,-83.826],30012:[33.719,-84.002],30013:[33.644,-83.968],30014:[33.529,-83.85],30016:[33.515,-83.863],30017:[33.89,-83.963],30019:[33.988,-83.879],30021:[33.81,-84.239],30022:[34.027,-84.242],30024:[34.042,-84.026],30025:[33.679,-83.683],30028:[34.29,-84.18],30030:[33.77,-84.295],30032:[33.741,-84.263],30033:[33.812,-84.282],30034:[33.695,-84.249],30035:[33.728,-84.214],30038:[33.682,-84.161],30039:[33.818,-84.023],30040:[34.232,-84.158],30041:[34.204,-84.103],30043:[34.003,-84.013],30044:[33.942,-84.071],30045:[33.937,-83.957],30046:[33.95,-83.994],30047:[33.866,-84.073],30052:[33.877,-83.897],30054:[33.671,-83.874],30058:[33.736,-84.101],30060:[33.938,-84.54],30062:[34.002,-84.463],30064:[33.934,-84.608],30066:[34.038,-84.504],30067:[33.928,-84.473],30068:[33.968,-84.439],30071:[33.938,-84.197],30073:[33.7,-84.25],30075:[34.041,-84.386],30076:[34.021,-84.31],30078:[33.864,-84.008],30079:[33.793,-84.258],30080:[33.88,-84.502],30082:[33.863,-84.538],30083:[33.794,-84.202],30084:[33.857,-84.216],30087:[33.808,-84.17],30088:[33.758,-84.18],30090:[33.953,-84.547],30092:[33.97,-84.222],30093:[33.906,-84.184],30094:[33.611,-84.068],30096:[33.984,-84.153],30097:[34.026,-84.147],30101:[34.076,-84.648],30102:[34.071,-84.589],30106:[33.837,-84.631],30107:[34.339,-84.376],30114:[34.251,-84.491],30115:[34.199,-84.42],30122:[33.766,-84.647],30126:[33.833,-84.603],30127:[33.913,-84.686],30134:[33.761,-84.748],30135:[33.699,-84.745],30141:[33.867,-84.77],30144:[34.029,-84.605],30152:[33.995,-84.654],30168:[33.784,-84.595],30188:[34.106,-84.512],30189:[34.128,-84.572],30213:[33.565,-84.581],30236:[33.524,-84.359],30238:[33.494,-84.38],30252:[33.477,-84.055],30253:[33.451,-84.154],30260:[33.585,-84.325],30268:[33.524,-84.679],30273:[33.581,-84.278],30274:[33.553,-84.4],30281:[33.563,-84.216],30288:[33.637,-84.337],30291:[33.583,-84.55],30294:[33.617,-84.294],30296:[33.567,-84.436],30297:[33.611,-84.374],30303:[33.752,-84.389],30304:[33.848,-84.429],30305:[33.832,-84.385],30306:[33.786,-84.351],30307:[33.769,-84.336],30308:[33.772,-84.376],30309:[33.798,-84.388],30310:[33.728,-84.423],30311:[33.723,-84.47],30312:[33.747,-84.378],30313:[33.768,-84.394],30314:[33.756,-84.425],30315:[33.705,-84.381],30316:[33.722,-84.334],30317:[33.75,-84.317],30318:[33.786,-84.445],30319:[33.877,-84.334],30324:[33.821,-84.355],30326:[33.848,-84.358],30327:[33.863,-84.42],30328:[33.934,-84.396],30329:[33.827,-84.325],30331:[33.722,-84.52],30336:[33.741,-84.555],30337:[33.643,-84.462],30338:[33.967,-84.325],30339:[33.871,-84.463],30340:[33.899,-84.254],30341:[33.891,-84.276],30342:[33.884,-84.376],30344:[33.692,-84.448],30345:[33.845,-84.281],30346:[33.925,-84.338],30349:[33.605,-84.481],30350:[33.983,-84.323],30354:[33.667,-84.39],30360:[33.934,-84.266],30518:[34.112,-83.996],30519:[34.08,-83.931],30542:[34.182,-83.902],30548:[34.087,-83.78]};
+  var zipError = false;
+  function miles(z){ var p = ZIPS[z]; if(!p) return null; var r = Math.PI/180, dLa=(p[0]-HOME[0])*r, dLo=(p[1]-HOME[1])*r; var h = Math.sin(dLa/2)*Math.sin(dLa/2) + Math.cos(HOME[0]*r)*Math.cos(p[0]*r)*Math.sin(dLo/2)*Math.sin(dLo/2); return 3958.8*2*Math.asin(Math.sqrt(h)); }
+  function waived(){ var hi = roundHalf(calc().total*(A.style==='sewin'?1:S.highFactor)); return hi >= S.travel.waiveHr*60; }
+  function travel(){
+    var m = miles(A.zip), t = S.travel;
+    if(m===null) return {ok:false, miles:null, fee:0};
+    if(m<=t.free) return {ok:true, miles:m, fee:0};
+    if(m<=t.to1) return {ok:true, miles:m, fee:(waived()?0:t.fee1)};
+    if(m<=t.to2) return {ok:true, miles:m, fee:(waived()?0:t.fee2)};
+    return {ok:false, miles:m, fee:0};
+  }
+  function travelNote(){
+    var t = travel();
+    if(t.ok && t.fee===0 && t.miles>S.travel.free) return '<p class="note">Travel is on us for a visit this long, so there is no long-distance fee.</p>';
+    if(t.ok && t.fee>0) return '<p class="note">Your estimate includes a '+money(t.fee)+' long-distance travel fee for your ZIP code.</p>';
+    if(!t.ok) return '<div class="msg">Your ZIP code is a little outside our current area. Send your estimate and we will reach out about options.</div>';
+    return '';
+  }
+  var BOOK_BASE = 'https://api.leadconnectorhq.com/widget/bookings/';
+  var BOOK = {60:'refreshed-hair-takedown-1hr', 90:'refreshed-hair-takedown-1-5hr', 120:'refreshed-hair-takedown-booking', 150:'refreshed-hair-takedown-2-5hr', 180:'refreshed-hair-takedown-3hr', 210:'refreshed-hair-takedown-3-5hr', 240:'refreshed-hair-takedown-4hr'};
+  var WAIT_URL = 'https://api.leadconnectorhq.com/widget/form/ZqSuu8wPhGeMnWabSCtX';
+  function summaryText(){
+    var e = estimate(), p = [];
+    p.push('Style: ' + LABELS.style[A.style]);
+    if(A.style==='quick') p.push('Attached: ' + LABELS.glue[A.glue]);
+    else p.push((A.style==='sewin' ? 'Bundles: ' : A.style==='crochet' ? 'Cornrows: ' : 'Number: ') + A.count);
+    if(A.style!=='sewin' && A.style!=='quick'){ p.push('Size: ' + LABELS.size[A.size]); p.push('Length: ' + LABELS.length[A.length]); p.push('Added hair: ' + LABELS.ext[A.ext]); }
+    p.push('Detangle: ' + LABELS.detangle[A.detangle]);
+    p.push('Matted: ' + LABELS.matted[A.matted]);
+    p.push('Time in: ' + LABELS.weeks[A.weeks]);
+    p.push('For: ' + (A.who==='child' ? 'Child' + (A.age ? ' (' + LABELS.age[A.age] + ')' : '') : 'Adult'));
+    p.push('Location: ' + LABELS.where[A.where]);
+    p.push('ZIP: ' + A.zip);
+    p.push('Estimate: ' + (e.lowMin===e.highMin ? fmt(e.lowMin) : fmt(e.lowMin) + ' to ' + fmt(e.highMin)) + ', ' + (e.lowPrice===e.highPrice ? money(e.lowPrice) : money(e.lowPrice) + ' to ' + money(e.highPrice)));
+    if(A.notes && A.notes.trim()) p.push('Notes: ' + A.notes.trim().slice(0,200));
+    return p.join(' | ');
+  }
+  function bookUrl(min){ return (BOOK[min] && travel().ok) ? BOOK_BASE + BOOK[min] + '?estimate_summary=' + encodeURIComponent(summaryText()) : null; }
+  function waitUrl(){ return WAIT_URL + '?estimate_summary=' + encodeURIComponent(summaryText()) + (A.zip ? '&postal_code=' + A.zip : ''); }
+  var STEPS = [];
+  function setSteps(){
+    var s = (A.style==='sewin') ? ['style','count','detangle','weeks','matted','where','zip','who','notes'] : (A.style==='quick') ? ['style','glue','detangle','weeks','matted','where','zip','who','notes'] : ['style','count','size','length','ext','detangle','weeks','matted','where','zip','who','notes'];
+    STEPS.length = 0; for(var i=0;i<s.length;i++) STEPS.push(s[i]);
+  }
+  setSteps();
+  var step = 0, sent = false, ackError = false;
+
+  function calc(){
+    var trim = (A.ext==='yes') ? S.trim : 0;
+    var take = (A.style==='quick') ? (A.glue==='cap' ? S.quick.cap : S.quick.hair) : (A.style==='sewin') ? (S.sewin.flat + Math.max(0, A.count - 2) * S.sewin.bundle) : A.count * S.baseMin * S.size[A.size] * S.style[A.style] * S.length[A.length] * (1 - trim);
+    var mat = 0;
+    var det = (A.style==='sewin') ? 0 : (A.detangle==='yes' ? S.detangle : 0);
+    var total = take + det + mat;
+    return {take:take, detangle:det, mat:mat, total:total, trim:trim};
+  }
+  function zipMsg(){
+    if(zipError) return '<span style="color:#b3261e">Please enter a 5 digit ZIP code to continue.</span>';
+    if(!/^\d{5}$/.test(A.zip)) return '';
+    var t = travel();
+    if(!t.ok) return 'That ZIP code is outside our current area. You can still finish your estimate and we will reach out about options.';
+    return t.fee>0 ? 'We serve your area. A '+money(t.fee)+' long-distance travel fee applies and is included in your estimate.' : 'We serve your area, and travel is included.';
+  }
+  function firstHourPrice(){ return S.firstHour * (1 - S.saleOff); }
+  function deposit(){ return firstHourPrice(); }
+  function price(min){
+    var billable = Math.max(60, Math.ceil(min/30)*30);
+    return firstHourPrice() + (billable-60)/30*S.extraHalf;
+  }
+  function roundHalf(min){ return Math.max(60, Math.ceil(min/30)*30); }
+  function fmt(min){
+    var h = Math.floor(min/60), m = Math.round(min%60);
+    if(m===0) return h + ' hr';
+    if(h===0) return m + ' min';
+    return h + ' hr ' + m + ' min';
+  }
+  function money(n){ return '$' + (Math.abs(n-Math.round(n))<0.005 ? Math.round(n) : n.toFixed(2)); }
+  function estimate(){
+    var c = calc();
+    var flat = (A.style==='sewin');
+    var lowMin = roundHalf(c.total*(flat?1:S.lowFactor)), highMin = roundHalf(c.total*(flat?1:S.highFactor));
+    var tf = travel().fee;
+    return {c:c, lowMin:lowMin, highMin:highMin, lowPrice:price(lowMin)+tf, highPrice:price(highMin)+tf};
+  }
+
+  var card = document.getElementById('card');
+
+  function opt(name, val, title, sub){
+    return '<label class="opt"><input type="radio" name="'+name+'" value="'+val+'"'+(A[name]===val?' checked':'')+'><span class="box"><strong>'+title+'</strong>'+(sub?'<small>'+sub+'</small>':'')+'</span></label>';
+  }
+  function head(n, title, help){
+    var pct = Math.round((n/(STEPS.length+1))*100);
+    return '<div class="progress" aria-hidden="true"><i style="width:'+pct+'%"></i></div>'
+      + '<div class="stepno">Question '+(n+1)+' of '+STEPS.length+'</div>'
+      + '<h1>'+title+'</h1>' + (help?'<p class="help">'+help+'</p>':'');
+  }
+  function nav(first, last){
+    return '<div class="nav">' + (first?'<span></span>':'<button class="btn ghost" data-act="back" type="button">Back</button>')
+      + '<button class="btn primary" data-act="next" type="button">'+(last?'See my estimate':'Next')+'</button></div>';
+  }
+
+  function renderStep(){
+    var id = STEPS[step], html = '';
+    var first = step===0, last = step===STEPS.length-1;
+    if(id==='style'){
+      html = head(step,'What style are you wearing?','Pick the closest one. We take them all down.')
+        + '<div class="opts">'
+        + opt('style','braids','Box braids or twists','Braids, twists or passion twists')
+        + opt('style','cornrows','Cornrows','Straight back, feed-in or stitch')
+        + opt('style','locs','Faux locs','Your hair is braided, then wrapped with added hair')
+        + opt('style','crochet','Crochet braids','Hair crocheted onto a cornrow base')
+        + opt('style','sewin','Sew-in or weave','Bundles of hair sewn onto braids, often with a net cap for support')
+        + opt('style','quick','Quick weave','Hair glued on, usually over a cap or net')
+        + '</div>';
+    } else if(id==='count'){
+      var q = A.style==='sewin' ? 'How many bundles of hair are sewn in?' : A.style==='crochet' ? 'How many cornrows is the hair crocheted onto?' : (A.style==='cornrows' ? 'About how many cornrows do you have?' : 'About how many braids, twists or locs do you have?');
+      html = head(step,q,(A.style==='sewin' ? 'Most sew-ins use about 2 bundles, and that fits in one hour. Each extra bundle adds time.' : 'A rough guess is fine. This is only for your estimate.'))
+        + '<div class="row" id="chips">' + (A.style==='sewin'?[1,2,3,4,5]:[5,10,20,30,50,75,100]).map(function(n){return '<button type="button" class="chip'+(A.count===n?' on':'')+'" data-n="'+n+'">'+(n===5&&A.style!=='sewin'?'5 or fewer':n)+(n===100?'+':'')+'</button>';}).join('') + '</div>'
+        + '<div><label for="count" class="help">Or type your own</label><br><input id="count" type="number" min="1" max="400" inputmode="numeric" value="'+A.count+'"></div>';
+    } else if(id==='detangle'){
+      html = head(step,'Would you like your hair detangled after the takedown?', A.style==='sewin' ? 'A basic detangle is included in your hour. If you plan to detangle at home, we will just take the hair down.' : 'A detangle is included in your estimate. If you would rather detangle at home, choose no and your estimate comes down.')
+        + '<div class="opts">'
+        + opt('detangle','yes','Yes, detangle it','Included in your estimate')
+        + opt('detangle','no','No, just take it down','I will detangle it myself')
+        + '</div>'
+        + (A.detangle==='no' ? '<label style="display:flex;gap:10px;align-items:flex-start;margin-top:16px;line-height:1.4"><input type="checkbox" id="ack"'+(A.ack?' checked':'')+' style="margin-top:4px"><span>I am choosing not to have my hair detangled and I understand tangles may remain.</span></label>' + (ackError ? '<p class="note" style="color:#b3261e">Please check the box to continue.</p>' : '') : '');
+    } else if(id==='matted'){
+      html = head(step,'Do you think your hair might be matted or tangled?','This does not change your estimate. If we find matting or heavy tangles, extra time may be added after the visit.')
+        + '<div class="opts">'
+        + opt('matted','no','No, it should be fine')
+        + opt('matted','yes','Yes, I think it is matted or tangled','Near the roots, in sections, or all over')
+        + opt('matted','unsure','Not sure')
+        + '</div>';
+    } else if(id==='glue'){
+      html = head(step,'How is the quick weave attached?','Glue on a cap comes off faster and is gentler than glue on your own hair.')
+        + '<div class="opts">'
+        + opt('glue','cap','Glued onto a cap or net','Their own hair is braided down underneath')
+        + opt('glue','hair','Glued onto their own hair','Leave-out or glued directly to the hair')
+        + opt('glue','unsure','Not sure')
+        + '</div>';
+    } else if(id==='who'){
+      html = head(step,'Who is this appointment for?','This helps us send the right person and plan for the visit.')
+        + '<div class="opts">'
+        + opt('who','adult','An adult')
+        + opt('who','child','A child')
+        + '</div>'
+        + (A.who==='child' ? '<p class="help" style="margin-top:18px">How old is the child?</p><div class="opts">' + opt('age','u5','Under 5') + opt('age','a58','5 to 8') + opt('age','a912','9 to 12') + opt('age','a1317','13 to 17') + '</div>' : '');
+    } else if(id==='notes'){
+      var safeNotes = (A.notes||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+      html = head(step,'Is there anything important we should know about the appointment?','This is optional. For example, a tender scalp, a child who needs breaks, parking, or pets at home.')
+        + '<textarea id="notes" rows="4" maxlength="500" placeholder="Anything we should know?" style="width:100%;box-sizing:border-box;padding:12px 14px;border:1.5px solid #CDBBE0;border-radius:12px;font:inherit;color:inherit;background:transparent">'+safeNotes+'</textarea>';
+    } else if(id==='size'){
+      html = head(step,'How big is each braid?','This tells us what we are working with.')
+        + '<div class="opts">'
+        + opt('size','large','Large','Thick sections, about the width of a finger or wider')
+        + opt('size','medium','Medium','Most box braids and twists')
+        + opt('size','small','Small or micro','Thin sections, a lot of them')
+        + '</div>';
+    } else if(id==='length'){
+      html = head(step, A.style==='sewin' ? 'How long is the hair under the weave?' : 'How long is the style right now?', A.style==='sewin' ? 'Longer hair takes a little more time to take down and detangle.' : null)
+        + '<div class="opts">'
+        + opt('length','shoulder','Shoulder length')
+        + opt('length','midback','Mid-back')
+        + opt('length','waist','Waist length')
+        + opt('length','hip','Hip length or longer')
+        + '</div>';
+    } else if(id==='ext'){
+      html = head(step,'Is the braid hair longer than your own hair?','If it is, we can trim the added hair, and that saves time.')
+        + '<div class="opts">'
+        + opt('ext','yes','Yes, longer than mine','For example, butt length braids on shoulder length hair')
+        + opt('ext','no','About the same as mine')
+        + opt('ext','none','No added hair','It is all my own hair')
+        + opt('ext','unsure','Not sure')
+        + '</div>';
+    } else if(id==='weeks'){
+      html = head(step,'How long have you had the style in?','This helps us plan. It does not change your estimate.')
+        + '<div class="opts">'
+        + opt('weeks','u4','Under 4 weeks')
+        + opt('weeks','w46','4 to 6 weeks')
+        + opt('weeks','w68','6 to 8 weeks')
+        + opt('weeks','w8','8 weeks or more')
+        + '</div>';
+    } else if(id==='zip'){
+      html = head(step,'What is the ZIP code where we will come to you?','We serve north Atlanta and nearby areas, and a long-distance fee may apply farther out.')
+        + '<div><label for="zip" class="help">ZIP code</label><br><input id="zip" type="text" inputmode="numeric" maxlength="5" autocomplete="postal-code" value="'+A.zip+'" style="font:800 28px var(--body);width:180px;padding:10px 14px;border:2px solid var(--line);border-radius:14px;color:var(--ink);background:var(--white)"></div>'
+        + '<p class="note" id="zipmsg" aria-live="polite">'+zipMsg()+'</p>';
+    } else if(id==='where'){
+      html = head(step,'Where will we come to you?',null)
+        + '<div class="opts">'
+        + opt('where','home','A house or apartment')
+        + opt('where','business','A business or office')
+        + opt('where','other','Somewhere else')
+        + '</div>';
+    }
+    card.innerHTML = html + nav(first,last);
+  }
+
+  function recap(){
+    var rows = [
+      ['Style', LABELS.style[A.style]],
+      ['Number', A.count + (A.style==='crochet'?' cornrows':(A.style==='sewin'?(A.count===1?' bundle':' bundles'):''))],
+      ['Detangling', LABELS.detangle[A.detangle]],
+      ['Attached', A.style==='quick' ? LABELS.glue[A.glue] : null],
+      ['Matted or tangled', LABELS.matted[A.matted]],
+      ['For', A.who==='child' ? 'A child' + (A.age ? ', ' + LABELS.age[A.age] : '') : 'An adult'],
+      ['Notes', (A.notes && A.notes.trim()) ? A.notes.trim().replace(/&/g,'&amp;').replace(/</g,'&lt;') : null],
+      ['Size', LABELS.size[A.size]],
+      ['Length', LABELS.length[A.length]],
+      ['Added hair', LABELS.ext[A.ext]],
+      ['Time in', LABELS.weeks[A.weeks]],
+      ['Location', LABELS.where[A.where]],
+      ['ZIP code', A.zip]
+    ];
+    return '<div class="recap">' + rows.filter(function(r){ return r[1]!==null && !((A.style==='sewin'||A.style==='quick') && (r[0]==='Size'||r[0]==='Added hair'||r[0]==='Length')) && !(A.style==='quick' && r[0]==='Number'); }).map(function(r){return '<div><span>'+r[0]+'</span><span>'+r[1]+'</span></div>';}).join('') + '</div>';
+  }
+
+  function renderResult(){
+    var e = estimate();
+    var timeTxt = e.lowMin===e.highMin ? fmt(e.lowMin) : fmt(e.lowMin) + ' to ' + fmt(e.highMin);
+    var priceTxt = e.lowPrice===e.highPrice ? money(e.lowPrice) : money(e.lowPrice) + ' to ' + money(e.highPrice);
+    card.innerHTML = '<div class="progress" aria-hidden="true"><i style="width:100%"></i></div>'
+      + '<div class="result"><h1>Here is your estimate</h1>'
+      + '<div class="big"><div class="tile"><small>LIKELY TIME</small><b>'+timeTxt+'</b></div><div class="tile"><small>ESTIMATED PRICE</small><b>'+priceTxt+'</b></div></div>'
+      + '<p class="note">Your price starts at '+(S.saleOff>0 ? '<s>'+money(S.firstHour)+'</s> '+money(firstHourPrice()) : money(firstHourPrice()))+' for the first hour at your home, with travel within our area, products and equipment included. After that it is '+money(S.extraHalf)+' for each additional half hour. This is an estimate, and we will do our best to stay within it. If something unexpected comes up, like hair that is tangled or matted, or more braids than estimated, it can take a little longer and there may be additional fees.</p>'
+      + travelNote() + '<div class="deposit"><b>Hold your visit with a '+money(deposit())+' deposit</b><span class="note">Your deposit covers your first hour and counts toward your total.</span></div>'
+      + '<div class="nav"><button class="btn ghost" data-act="restart" type="button">Start over</button>' + (bookUrl(e.highMin) ? '<a class="btn primary" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="'+bookUrl(e.highMin)+'">Choose your time</a>' : '<span class="note">'+(travel().ok ? 'This is a longer visit, so we will send you a custom quote and time.' : 'You are a little outside our current area, so we will reach out about options.')+'</span>') + '</div>'
+      + (bookUrl(e.highMin) ? '<p class="note">We hold '+fmt(e.highMin)+' for your visit, the top of your range, so there is no rush.</p>' : '')
+      + '<div class="deposit" style="border-color:var(--line)"><b>Not ready to book yet?</b><span class="note">Join the waitlist and we will save your estimate and reach out when it is time.</span><a class="btn ghost" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;margin-top:6px" target="_blank" rel="noopener" href="'+waitUrl()+'">Join the waitlist</a></div>'
+      + recap() + '</div>';
+  }
+
+  function render(){ if(step>=STEPS.length) renderResult(); else renderStep(); }
+
+  card.addEventListener('change', function(ev){
+    var t = ev.target;
+    if(t.id==='ack'){ A.ack = t.checked; ackError = false; return; }
+    if(t.type==='radio'){
+      var prev = A[t.name]; A[t.name] = t.value;
+      if(t.name==='who'){ if(t.value==='adult') A.age = null; renderStep(); }
+      if(t.name==='detangle'){ if(t.value==='yes') A.ack = false; ackError = false; renderStep(); }
+      if(t.name==='style'){
+        if(t.value==='sewin' && prev!=='sewin') A.count = 2;
+        else if(t.value!=='sewin' && prev==='sewin') A.count = 50;
+        setSteps();
+      }
+    }
+  });
+  card.addEventListener('input', function(ev){
+    if(ev.target.id==='notes'){ A.notes = ev.target.value; return; }
+    if(ev.target.id==='zip'){ A.zip = ev.target.value.replace(/\D/g,'').slice(0,5); zipError = false; var zm = document.getElementById('zipmsg'); if(zm) zm.innerHTML = zipMsg(); return; }
+    if(ev.target.id==='count'){
+      var v = parseInt(ev.target.value,10);
+      A.count = (isNaN(v)||v<1)?1:Math.min(v,400);
+      var chips = card.querySelectorAll('.chip'); for(var i=0;i<chips.length;i++){ chips[i].classList.toggle('on', parseInt(chips[i].dataset.n,10)===A.count); }
+    }
+  });
+  card.addEventListener('click', function(ev){
+    var b = ev.target.closest('[data-act],[data-n]'); if(!b) return;
+    if(b.dataset.n){ A.count = parseInt(b.dataset.n,10); renderStep(); return; }
+    var act = b.dataset.act;
+    if(act==='next'){
+      if(STEPS[step]==='zip' && !/^\d{5}$/.test(A.zip)){ zipError = true; var zm2 = document.getElementById('zipmsg'); if(zm2) zm2.innerHTML = zipMsg(); return; }
+      if(STEPS[step]==='detangle' && A.detangle==='no' && !A.ack){ ackError = true; renderStep(); return; }
+      step++; sent=false; render();
+    }
+    else if(act==='back'){ step=Math.max(0,step-1); render(); }
+    else if(act==='restart'){ step=0; sent=false; render(); }
+    try{ parent.postMessage({rhScrollTop:true},'*'); }catch(x){}
+  });
+
+  render();
+  function tellParent(){ try{ parent.postMessage({rhHeight: document.documentElement.scrollHeight},'*'); }catch(x){} }
+  setInterval(tellParent, 400);
+})();
+</script>
+</body>
+</html>
