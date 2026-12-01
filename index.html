@@ -96,14 +96,15 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
     length:{shoulder:'Shoulder length',midback:'Mid-back',waist:'Waist length',hip:'Hip length or longer'},
     ext:{yes:'Yes, longer than mine',no:'About the same as mine',none:'No added hair',unsure:'Not sure'},
     weeks:{u4:'Under 4 weeks',w46:'4 to 6 weeks',w68:'6 to 8 weeks',w8:'8 weeks or more'},
-    where:{home:'A house or apartment',business:'A business or office',other:'Somewhere else'}
+    where:{home:'House or apartment',hotel:'Hotel',office:'Office or studio',other:'Other'}
   };
 
   LABELS.glue = {cap:'Glued onto a cap or net', hair:'Glued onto their own hair', unsure:'Not sure'};
-  LABELS.detangle = {yes:'Yes, detangle', no:'No, just take it down'};
+  LABELS.detangle = {yes:'Yes, detangle', no:'No, just take it down (takedown only)'};
+  LABELS.who = {adult:'Me (an adult)', adult2:'Another adult in my home', child:'A child (parent or guardian stays home)'};
   LABELS.matted = {no:'No, it should be fine', yes:'Yes, I think so', unsure:'Not sure'};
   LABELS.age = {u5:'Under 5', a58:'5 to 8', a912:'9 to 12', a1317:'13 to 17'};
-  var A = {style:'braids', count:50, size:'medium', length:'midback', ext:'yes', base:'yes', glue:'cap', detangle:'yes', ack:false, matted:'no', who:'adult', age:null, notes:'', weeks:'w46', where:'home', zip:''};
+  var A = {bundleUnsure:false, style:'braids', count:50, size:'medium', length:'midback', ext:'yes', base:'yes', glue:'cap', detangle:'yes', ack:false, matted:'no', who:'adult', age:null, notes:'', weeks:'w46', where:'home', zip:''};
 
   var HOME = [33.983,-84.323];
   S.travel = {free:20, to1:30, fee1:35, to2:40, fee2:65, waiveHr:3};
@@ -134,11 +135,11 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
     p.push('Style: ' + LABELS.style[A.style]);
     if(A.style==='quick') p.push('Attached: ' + LABELS.glue[A.glue]);
     else p.push((A.style==='sewin' ? 'Bundles: ' : A.style==='crochet' ? 'Cornrows: ' : 'Number: ') + A.count);
-    if(A.style!=='sewin' && A.style!=='quick'){ p.push('Size: ' + LABELS.size[A.size]); p.push('Length: ' + LABELS.length[A.length]); p.push('Added hair: ' + LABELS.ext[A.ext]); }
+    if(A.style!=='sewin' && A.style!=='quick'){ p.push('Size: ' + LABELS.size[A.size]); p.push('Length: ' + LABELS.length[A.length]); }
     p.push('Detangle: ' + LABELS.detangle[A.detangle]);
     p.push('Matted: ' + LABELS.matted[A.matted]);
     p.push('Time in: ' + LABELS.weeks[A.weeks]);
-    p.push('For: ' + (A.who==='child' ? 'Child' + (A.age ? ' (' + LABELS.age[A.age] + ')' : '') : 'Adult'));
+    p.push('For: ' + (A.who==='child' ? 'Child' + (A.age ? ' (' + LABELS.age[A.age] + ')' : '') : LABELS.who[A.who]));
     p.push('Location: ' + LABELS.where[A.where]);
     p.push('ZIP: ' + A.zip);
     p.push('Estimate: ' + (e.lowMin===e.highMin ? fmt(e.lowMin) : fmt(e.lowMin) + ' to ' + fmt(e.highMin)) + ', ' + (e.lowPrice===e.highPrice ? money(e.lowPrice) : money(e.lowPrice) + ' to ' + money(e.highPrice)));
@@ -149,7 +150,7 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
   function waitUrl(){ return WAIT_URL + '?estimate_summary=' + encodeURIComponent(summaryText()) + (A.zip ? '&postal_code=' + A.zip : ''); }
   var STEPS = [];
   function setSteps(){
-    var s = (A.style==='sewin') ? ['style','count','detangle','weeks','matted','where','zip','who','notes'] : (A.style==='quick') ? ['style','glue','detangle','weeks','matted','where','zip','who','notes'] : ['style','count','size','length','ext','detangle','weeks','matted','where','zip','who','notes'];
+    var s = (A.style==='sewin') ? ['style','count','detangle','weeks','matted','where','zip','who','notes'] : (A.style==='quick') ? ['style','glue','detangle','weeks','matted','where','zip','who','notes'] : ['style','count','size','length','detangle','weeks','matted','where','zip','who','notes'];
     STEPS.length = 0; for(var i=0;i<s.length;i++) STEPS.push(s[i]);
   }
   setSteps();
@@ -223,18 +224,18 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
         + '</div>';
     } else if(id==='count'){
       var q = A.style==='sewin' ? 'How many bundles of hair are sewn in?' : A.style==='crochet' ? 'How many cornrows is the hair crocheted onto?' : (A.style==='cornrows' ? 'About how many cornrows do you have?' : 'About how many braids, twists or locs do you have?');
-      html = head(step,q,(A.style==='sewin' ? 'Most sew-ins use about 2 bundles, and that fits in one hour. Each extra bundle adds time.' : 'A rough guess is fine. This is only for your estimate.'))
-        + '<div class="row" id="chips">' + (A.style==='sewin'?[1,2,3,4,5]:[5,10,20,30,50,75,100]).map(function(n){return '<button type="button" class="chip'+(A.count===n?' on':'')+'" data-n="'+n+'">'+(n===5&&A.style!=='sewin'?'5 or fewer':n)+(n===100?'+':'')+'</button>';}).join('') + '</div>'
-        + '<div><label for="count" class="help">Or type your own</label><br><input id="count" type="number" min="1" max="400" inputmode="numeric" value="'+A.count+'"></div>';
+      html = head(step,q,(A.style==='sewin' ? 'Most sew-ins use about 2 bundles, and that fits in one hour. Each extra bundle adds time. If you aren\'t sure, pick Not sure and we\'ll estimate 2 bundles.' : 'A rough guess is fine. This is only for your estimate.'))
+        + '<div class="row" id="chips">' + (A.style==='sewin'?[1,2,3,4,5]:[5,10,20,30,50,75,100]).map(function(n){return '<button type="button" class="chip'+(A.count===n&&!A.bundleUnsure?' on':'')+'" data-n="'+n+'">'+(n===5&&A.style!=='sewin'?'5 or fewer':n)+(n===100?'+':'')+'</button>';}).join('') + (A.style==='sewin' ? '<button type="button" class="chip'+(A.bundleUnsure?' on':'')+'" data-ns="1">Not sure</button>' : '') + '</div>'
+        + (A.style==='sewin' ? '' : '<div><label for="count" class="help">Or type your own</label><br><input id="count" type="number" min="1" max="400" inputmode="numeric" value="'+A.count+'"></div>');
     } else if(id==='detangle'){
       html = head(step,'Would you like your hair detangled after the takedown?', A.style==='sewin' ? 'A basic detangle is included in your hour. If you plan to detangle at home, we will just take the hair down.' : 'A detangle is included in your estimate. If you would rather detangle at home, choose no and your estimate comes down.')
         + '<div class="opts">'
         + opt('detangle','yes','Yes, detangle it','It will be included in your estimate')
-        + opt('detangle','no','No, just take it down','I will detangle it myself')
+        + opt('detangle','no','No, just take it down (takedown only)','We\'ll take it down and you detangle it yourself')
         + '</div>'
         + (A.detangle==='no' ? '<label style="display:flex;gap:10px;align-items:flex-start;margin-top:16px;line-height:1.4"><input type="checkbox" id="ack"'+(A.ack?' checked':'')+' style="margin-top:4px"><span>I am choosing not to have my hair detangled and I understand tangles may remain.</span></label>' + (ackError ? '<p class="note" style="color:#b3261e">Please check the box to continue.</p>' : '') : '');
     } else if(id==='matted'){
-      html = head(step,'Do you think your hair might be matted or tangled?','This does not change your estimate. If we find matting or heavy tangles, extra time may be added after the visit.')
+      html = head(step,'Do you think your hair might be matted or tangled?','This doesn\'t change your estimate. If we find matting or heavy tangles, it can take extra time, and we\'ll give you a heads up before we add any.')
         + '<div class="opts">'
         + opt('matted','no','No, it should be fine')
         + opt('matted','yes','Yes, I think it is matted or tangled','Near the roots, in sections, or all over')
@@ -248,10 +249,11 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
         + opt('glue','unsure','Not sure')
         + '</div>';
     } else if(id==='who'){
-      html = head(step,'Who is this appointment for?','This helps us send the right person and plan for the visit.')
+      html = head(step,'Who is this appointment for?','This helps us send the right person and plan for the visit. For a child, a parent or guardian stays home during the visit.')
         + '<div class="opts">'
-        + opt('who','adult','An adult')
-        + opt('who','child','A child')
+        + opt('who','adult',LABELS.who.adult)
+        + opt('who','adult2',LABELS.who.adult2)
+        + opt('who','child',LABELS.who.child)
         + '</div>'
         + (A.who==='child' ? '<p class="help" style="margin-top:18px">How old is the child?</p><div class="opts">' + opt('age','u5','Under 5') + opt('age','a58','5 to 8') + opt('age','a912','9 to 12') + opt('age','a1317','13 to 17') + '</div>' : '');
     } else if(id==='notes'){
@@ -266,23 +268,15 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
         + opt('size','small','Small or micro','Thin sections, a lot of them')
         + '</div>';
     } else if(id==='length'){
-      html = head(step, A.style==='sewin' ? 'How long is the hair under the weave?' : 'How long is the style right now?', A.style==='sewin' ? 'Longer hair takes a little more time to take down and detangle.' : null)
+      html = head(step, A.style==='sewin' ? 'How long is the hair under the weave?' : 'How long is your style right now?', A.style==='sewin' ? 'Longer hair takes a little more time to take down and detangle.' : 'Count the added hair too. If it hangs past your own hair, we can trim it, and that saves you time.')
         + '<div class="opts">'
         + opt('length','shoulder','Shoulder length')
         + opt('length','midback','Mid-back')
         + opt('length','waist','Waist length')
         + opt('length','hip','Hip length or longer')
         + '</div>';
-    } else if(id==='ext'){
-      html = head(step,'Is the braid hair longer than your own hair?','If it is, we can trim the added hair, and that saves time.')
-        + '<div class="opts">'
-        + opt('ext','yes','Yes, longer than mine','For example, butt length braids on shoulder length hair')
-        + opt('ext','no','About the same as mine')
-        + opt('ext','none','No added hair','It is all my own hair')
-        + opt('ext','unsure','Not sure')
-        + '</div>';
     } else if(id==='weeks'){
-      html = head(step,'How long have you had the style in?','This helps us plan. It does not change your estimate.')
+      html = head(step,'How long have you had the style in?','The longer a style stays in, the more likely there is buildup at the roots, so this helps us plan your time. It doesn\'t change your estimate.')
         + '<div class="opts">'
         + opt('weeks','u4','Under 4 weeks')
         + opt('weeks','w46','4 to 6 weeks')
@@ -290,15 +284,16 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
         + opt('weeks','w8','8 weeks or more')
         + '</div>';
     } else if(id==='zip'){
-      html = head(step,'What is the ZIP code where we will come to you?','We serve north Atlanta and nearby areas, and a long-distance fee may apply farther out.')
+      html = head(step,'What is the ZIP code where we will come to you?','We come to you within 20 miles of Sandy Springs, and a small travel fee applies a little farther out.')
         + '<div><label for="zip" class="help">ZIP code</label><br><input id="zip" type="text" inputmode="numeric" maxlength="5" autocomplete="postal-code" value="'+A.zip+'" style="font:800 28px var(--body);width:180px;padding:10px 14px;border:2px solid var(--line);border-radius:14px;color:var(--ink);background:var(--white)"></div>'
         + '<p class="note" id="zipmsg" aria-live="polite">'+zipMsg()+'</p>';
     } else if(id==='where'){
       html = head(step,'Where will we come to you?',null)
         + '<div class="opts">'
-        + opt('where','home','A house or apartment')
-        + opt('where','business','A business or office')
-        + opt('where','other','Somewhere else')
+        + opt('where','home','House or apartment')
+        + opt('where','hotel','Hotel')
+        + opt('where','office','Office or studio')
+        + opt('where','other','Other')
         + '</div>';
     }
     card.innerHTML = html + nav(first,last);
@@ -311,18 +306,23 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
       ['Detangling', LABELS.detangle[A.detangle]],
       ['Attached', A.style==='quick' ? LABELS.glue[A.glue] : null],
       ['Matted or tangled', LABELS.matted[A.matted]],
-      ['For', A.who==='child' ? 'A child' + (A.age ? ', ' + LABELS.age[A.age] : '') : 'An adult'],
+      ['For', A.who==='child' ? 'A child' + (A.age ? ', ' + LABELS.age[A.age] : '') : LABELS.who[A.who]],
       ['Notes', (A.notes && A.notes.trim()) ? A.notes.trim().replace(/&/g,'&amp;').replace(/</g,'&lt;') : null],
       ['Size', LABELS.size[A.size]],
       ['Length', LABELS.length[A.length]],
-      ['Added hair', LABELS.ext[A.ext]],
-      ['Time in', LABELS.weeks[A.weeks]],
+            ['Time in', LABELS.weeks[A.weeks]],
       ['Location', LABELS.where[A.where]],
       ['ZIP code', A.zip]
     ];
-    return '<div class="recap">' + rows.filter(function(r){ return r[1]!==null && !((A.style==='sewin'||A.style==='quick') && (r[0]==='Size'||r[0]==='Added hair'||r[0]==='Length')) && !(A.style==='quick' && r[0]==='Number'); }).map(function(r){return '<div><span>'+r[0]+'</span><span>'+r[1]+'</span></div>';}).join('') + '</div>';
+    return '<div class="recap">' + rows.filter(function(r){ return r[1]!==null && !((A.style==='sewin'||A.style==='quick') && (r[0]==='Size'||r[0]==='Length')) && !(A.style==='quick' && r[0]==='Number'); }).map(function(r){return '<div><span>'+r[0]+'</span><span>'+r[1]+'</span></div>';}).join('') + '</div>';
   }
 
+  function bookCallout(e){
+    var url = bookUrl(e.highMin);
+    var btn = 'style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;margin-top:6px" target="_blank" rel="noopener"';
+    if(url) return '<div class="deposit"><b>Ready to book?</b><span class="note">Visits open Friday, January 15, 2027. Pick your day and time, and pay '+money(firstHourPrice())+' for your first hour to hold your spot. Any extra time is billed after your visit, and only if we need it.</span><a class="btn primary" '+btn+' href="'+url+'">Select a date and book</a></div>';
+    return '<div class="deposit"><b>Let\'s find a way to get you in</b><span class="note">We\'ll look at your estimate and reach out with options for your visit. Send it over and we\'ll take it from there.</span><a class="btn primary" '+btn+' href="'+waitUrl()+'">Send my estimate</a></div>';
+  }
   function renderResult(){
     var e = estimate();
     var timeTxt = e.lowMin===e.highMin ? fmt(e.lowMin) : fmt(e.lowMin) + ' to ' + fmt(e.highMin);
@@ -330,8 +330,8 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
     card.innerHTML = '<div class="progress" aria-hidden="true"><i style="width:100%"></i></div>'
       + '<div class="result"><h1>Here is your estimate</h1>'
       + '<div class="big"><div class="tile"><small>LIKELY TIME</small><b>'+timeTxt+'</b></div><div class="tile"><small>ESTIMATED PRICE</small><b>'+priceTxt+'</b></div></div>'
-      + '<p class="note">Your price starts at '+(S.saleOff>0 ? '<s>'+money(S.firstHour)+'</s> '+money(firstHourPrice()) : money(firstHourPrice()))+' for the first hour at your home, with travel within our area, products and equipment included. After that it is '+money(S.extraHalf)+' for each additional half hour. This is an estimate, and we will do our best to stay within it. If something unexpected comes up, like hair that is tangled or matted, or more braids than estimated, it can take a little longer and there may be additional fees.</p>'
-      + travelNote() + '<div class="deposit"><b>Visits launch January 2027</b><span class="note">Join the waitlist and we will save this estimate and email you the day visits open in your ZIP code. Nothing is booked or charged today.</span><a class="btn primary" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;margin-top:6px" target="_blank" rel="noopener" href="'+waitUrl()+'">Join the waitlist</a></div>'
+      + '<p class="note">Here\'s how it works. Your first hour at your home is '+money(firstHourPrice())+', with travel within our area, products and equipment included. After that it\'s '+money(S.extraHalf)+' for each additional half hour. This is an estimate, and we\'ll do our best to stay within it. If something unexpected comes up, like matted hair or more braids than estimated, it can take longer, and we\'ll give you a heads up before we add any time.</p>'
+      + travelNote() + bookCallout(e)
       + '<div class="nav"><button class="btn ghost" data-act="restart" type="button">Start over</button>' + '' + '</div>'
       
       
@@ -345,7 +345,7 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
     if(t.id==='ack'){ A.ack = t.checked; ackError = false; return; }
     if(t.type==='radio'){
       var prev = A[t.name]; A[t.name] = t.value;
-      if(t.name==='who'){ if(t.value==='adult') A.age = null; renderStep(); }
+      if(t.name==='who'){ if(t.value!=='child') A.age = null; renderStep(); }
       if(t.name==='detangle'){ if(t.value==='yes') A.ack = false; ackError = false; renderStep(); }
       if(t.name==='style'){
         if(t.value==='sewin' && prev!=='sewin') A.count = 2;
@@ -365,7 +365,8 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
   });
   card.addEventListener('click', function(ev){
     var b = ev.target.closest('[data-act],[data-n]'); if(!b) return;
-    if(b.dataset.n){ A.count = parseInt(b.dataset.n,10); renderStep(); return; }
+    if(b.dataset.ns){ A.count = 2; A.bundleUnsure = true; renderStep(); return; }
+    if(b.dataset.n){ A.count = parseInt(b.dataset.n,10); A.bundleUnsure = false; renderStep(); return; }
     var act = b.dataset.act;
     if(act==='next'){
       if(STEPS[step]==='zip' && !/^\d{5}$/.test(A.zip)){ zipError = true; var zm2 = document.getElementById('zipmsg'); if(zm2) zm2.innerHTML = zipMsg(); return; }
