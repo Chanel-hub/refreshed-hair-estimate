@@ -169,7 +169,7 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
   }
   function holdMin(min){ return Math.max(120, min); }
   function bookUrl(min){ var m = holdMin(min); var e = estimate(); var rl = Math.max(0, Math.round(e.lowPrice - firstHourPrice())), rh = Math.max(0, Math.round(e.highPrice - firstHourPrice())); return (BOOK[m] && travel().ok) ? 'https://refreshedhair.com/book?hrs=' + (m/60) + '&rem=' + rl + '-' + rh + '&tot=' + Math.round(e.lowPrice) + '-' + Math.round(e.highPrice) + '&estimate_summary=' + encodeURIComponent(summaryText()) : null; }
-  function saveUrl(){ return SAVE_URL + '?estimate_summary=' + encodeURIComponent(summaryText()) + (A.zip ? '&postal_code=' + A.zip : '') + (AM_ID ? '&am_id=' + encodeURIComponent(AM_ID) : ''); }
+  function saveUrl(){ return SAVE_URL + '?estimate_summary=' + encodeURIComponent(summaryText()) + (A.zip ? '&postal_code=' + A.zip : '') + (AM_ID ? '&am_id=' + encodeURIComponent(AM_ID) + '&referred_by=' + encodeURIComponent(AM_ID) : ''); }
   function waitUrl(){ return WAIT_URL + '?estimate_summary=' + encodeURIComponent(summaryText()) + (A.zip ? '&postal_code=' + A.zip : ''); }
   var STEPS = [];
   function setSteps(){
