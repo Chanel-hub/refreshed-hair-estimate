@@ -149,6 +149,8 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
   var BOOK_BASE = 'https://api.leadconnectorhq.com/widget/bookings/';
   var BOOK = {60:'refreshed-hair-takedown-1hr', 90:'refreshed-hair-takedown-1-5hr', 120:'refreshed-hair-takedown-booking', 150:'refreshed-hair-takedown-2-5hr', 180:'refreshed-hair-takedown-3hr', 210:'refreshed-hair-takedown-3-5hr', 240:'refreshed-hair-takedown-4hr'};
   var WAIT_URL = 'https://api.leadconnectorhq.com/widget/form/ZqSuu8wPhGeMnWabSCtX';
+  var SAVE_URL = 'https://api.leadconnectorhq.com/widget/form/lAonBEobq8OQeKxJStaR';
+  var AM_ID = (function(){ try { return new URLSearchParams(window.location.search).get('am_id') || ''; } catch(e){ return ''; } })();
   function summaryText(){
     var e = estimate(), p = [];
     p.push('Style: ' + LABELS.style[A.style]);
@@ -167,6 +169,7 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
   }
   function holdMin(min){ return Math.max(120, min); }
   function bookUrl(min){ var m = holdMin(min); var e = estimate(); var rl = Math.max(0, Math.round(e.lowPrice - firstHourPrice())), rh = Math.max(0, Math.round(e.highPrice - firstHourPrice())); return (BOOK[m] && travel().ok) ? 'https://refreshedhair.com/book?hrs=' + (m/60) + '&rem=' + rl + '-' + rh + '&tot=' + Math.round(e.lowPrice) + '-' + Math.round(e.highPrice) + '&estimate_summary=' + encodeURIComponent(summaryText()) : null; }
+  function saveUrl(){ return SAVE_URL + '?estimate_summary=' + encodeURIComponent(summaryText()) + (A.zip ? '&postal_code=' + A.zip : '') + (AM_ID ? '&am_id=' + encodeURIComponent(AM_ID) : ''); }
   function waitUrl(){ return WAIT_URL + '?estimate_summary=' + encodeURIComponent(summaryText()) + (A.zip ? '&postal_code=' + A.zip : ''); }
   var STEPS = [];
   function setSteps(){
@@ -343,6 +346,9 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
     if(url) return '<div class="deposit"><b>Ready to book?</b><span class="note">Visits open Friday, January 15, 2027. We\'ll hold '+fmt(holdMin(e.highMin))+' for you. Pick your day and time, and pay '+money(firstHourPrice())+' for your first hour to hold your spot. Any extra time is billed after your visit, only if we need it, and we\'ll give you a heads up first.</span><a class="btn primary" '+btn+' href="'+url+'">Select a date and book</a></div>';
     return '<div class="deposit"><b>Let\'s find a way to get you in</b><span class="note">We\'ll look at your estimate and reach out with options for your visit. Send it over and we\'ll take it from there.</span><a class="btn primary" '+btn+' href="'+waitUrl()+'">Send my estimate</a></div>';
   }
+  function saveCallout(){
+    return '<div class="deposit"><b>Not ready to book yet?</b><span class="note">Tell us where to send your estimate and we\'ll email it to you, so you can come back to it anytime.</span><a class="btn ghost" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;margin-top:6px" target="_blank" rel="noopener" href="'+saveUrl()+'">Send me my price</a></div>';
+  }
   function renderResult(){
     var e = estimate();
     var timeTxt = e.lowMin===e.highMin ? fmt(e.lowMin) : fmt(e.lowMin) + ' to ' + fmt(e.highMin);
@@ -351,7 +357,7 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
       + '<div class="result"><h1>Here is your estimated price</h1>'
       + '<div class="big"><div class="tile"><small>LIKELY TIME</small><b>'+timeTxt+'</b></div><div class="tile"><small>ESTIMATED PRICE</small><b>'+priceTxt+'</b></div></div>'
       + '<p class="note">Here\'s how it works. Your first hour at your home is '+money(firstHourPrice())+', with travel within our area, products and equipment included. After that it\'s '+money(S.extraHalf)+' for each additional half hour. This is an estimate, and we\'ll do our best to stay within it. If something unexpected comes up, like matted hair or more braids than estimated, it can take longer, and we\'ll give you a heads up before we add any time.</p>'
-      + travelNote() + bookCallout(e)
+      + travelNote() + bookCallout(e) + saveCallout()
       + '<div class="nav"><button class="btn ghost" data-act="back" type="button">Back</button><button class="btn ghost" data-act="restart" type="button">Start over</button></div>'
       
       
