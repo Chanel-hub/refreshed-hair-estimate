@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Takedown Estimator</title>
+<title>Get My Price | Refreshed Hair</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
@@ -17,6 +17,15 @@
 html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
 body{padding:24px 16px 48px}
 .wrap{max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.topbar a{text-decoration:none;color:inherit}
+.menu{display:flex;align-items:center;gap:18px;font-size:15px;font-weight:700}
+.menu a{color:var(--plum-deep)}
+.menu a:hover{text-decoration:underline}
+.menu a:focus-visible,.brand:focus-visible{outline:3px solid var(--plum);outline-offset:3px;border-radius:6px}
+.intro{display:flex;flex-direction:column;gap:6px}
+.intro p{margin:0;font-size:17px}
+.intro .area{font-size:14px;color:var(--muted)}
 .brand{display:flex;align-items:center;gap:10px}
 .brand span{font-family:var(--body);font-weight:800;font-size:22px;letter-spacing:-.2px;color:var(--ink)}
 .brand b{color:var(--plum)}
@@ -68,9 +77,19 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
 </head>
 <body>
 <div class="wrap">
-  <div class="brand">
-    <svg width="40" height="40" viewBox="0 0 72 72" role="img" aria-label="Refreshed Hair mark"><circle cx="36" cy="36" r="36" fill="#CDBBE0"/><path d="M20 54 C12 30 28 12 44 16 C59 20 58 42 44 42 C34 42 30 30 38 28" fill="none" stroke="#7A3E6B" stroke-width="5" stroke-linecap="round"/></svg>
-    <span>refreshed <b>hair</b></span>
+  <div class="topbar">
+    <a class="brand" href="https://refreshedhair.com/" target="_top" aria-label="Refreshed Hair home">
+      <svg width="40" height="40" viewBox="0 0 72 72" role="img" aria-label="Refreshed Hair mark"><circle cx="36" cy="36" r="36" fill="#CDBBE0"/><path d="M20 54 C12 30 28 12 44 16 C59 20 58 42 44 42 C34 42 30 30 38 28" fill="none" stroke="#7A3E6B" stroke-width="5" stroke-linecap="round"/></svg>
+      <span>refreshed <b>hair</b></span>
+    </a>
+    <nav class="menu" aria-label="Site menu">
+      <a href="https://refreshedhair.com/" target="_top">Home</a>
+      <a href="tel:+14708353225">Questions? 470-835-3225</a>
+    </nav>
+  </div>
+  <div class="intro" id="intro">
+    <p>We come to your home and take out your braids, sew-ins, and quick weaves. Answer a few quick questions to see your price.</p>
+    <p class="area">We serve homes within 20 miles of Sandy Springs, Georgia. Not sure if you're in range? Just ask.</p>
   </div>
   <div class="card" id="card" aria-live="polite"></div>
 </div>
@@ -206,8 +225,8 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
       + '<h1>'+title+'</h1>' + (help?'<p class="help">'+help+'</p>':'');
   }
   function nav(first, last){
-    return '<div class="nav">' + (first?'<span></span>':'<button class="btn ghost" data-act="back" type="button">Back</button>')
-      + '<button class="btn primary" data-act="next" type="button">'+(last?'See my estimate':'Next')+'</button></div>';
+    return '<div class="nav">' + (first?'<a class="btn ghost" href="https://refreshedhair.com/" target="_top" style="text-decoration:none;display:inline-flex;align-items:center">Back to home</a>':'<button class="btn ghost" data-act="back" type="button">Back</button>')
+      + '<button class="btn primary" data-act="next" type="button">'+(last?'See my price':'Next')+'</button></div>';
   }
 
   function renderStep(){
@@ -329,17 +348,17 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
     var timeTxt = e.lowMin===e.highMin ? fmt(e.lowMin) : fmt(e.lowMin) + ' to ' + fmt(e.highMin);
     var priceTxt = e.lowPrice===e.highPrice ? money(e.lowPrice) : money(e.lowPrice) + ' to ' + money(e.highPrice);
     card.innerHTML = '<div class="progress" aria-hidden="true"><i style="width:100%"></i></div>'
-      + '<div class="result"><h1>Here is your estimate</h1>'
+      + '<div class="result"><h1>Here is your estimated price</h1>'
       + '<div class="big"><div class="tile"><small>LIKELY TIME</small><b>'+timeTxt+'</b></div><div class="tile"><small>ESTIMATED PRICE</small><b>'+priceTxt+'</b></div></div>'
       + '<p class="note">Here\'s how it works. Your first hour at your home is '+money(firstHourPrice())+', with travel within our area, products and equipment included. After that it\'s '+money(S.extraHalf)+' for each additional half hour. This is an estimate, and we\'ll do our best to stay within it. If something unexpected comes up, like matted hair or more braids than estimated, it can take longer, and we\'ll give you a heads up before we add any time.</p>'
       + travelNote() + bookCallout(e)
-      + '<div class="nav"><button class="btn ghost" data-act="restart" type="button">Start over</button>' + '' + '</div>'
+      + '<div class="nav"><button class="btn ghost" data-act="back" type="button">Back</button><button class="btn ghost" data-act="restart" type="button">Start over</button></div>'
       
       
       + recap() + '</div>';
   }
 
-  function render(){ if(step>=STEPS.length) renderResult(); else renderStep(); }
+  function render(){ var iv=document.getElementById('intro'); if(iv) iv.style.display = (step===0) ? '' : 'none'; if(step>=STEPS.length) renderResult(); else renderStep(); }
 
   card.addEventListener('change', function(ev){
     var t = ev.target;
