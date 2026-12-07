@@ -89,7 +89,7 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
   </div>
   <div class="intro" id="intro">
     <p>We come to your home and take out your braids, sew-ins, and quick weaves. Answer a few quick questions to see your price.</p>
-    <p class="area">We serve homes within 20 miles of Sandy Springs, Georgia, and up to 40 miles for a flat $40 round-trip travel fee. Not sure if you're in range? Just ask.</p>
+    <p class="area">There's no travel fee if you're within 20 miles of ZIP code 30350. If you're more than 20 miles away but still within 40 miles, we'll add a flat $40 to your estimate. Not sure if you're in range? Just ask.</p>
   </div>
   <div class="card" id="card" aria-live="polite"></div>
 </div>
@@ -126,24 +126,36 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
   var A = {bundleUnsure:false, style:'braids', count:50, size:'medium', length:'midback', ext:'yes', base:'yes', glue:'cap', detangle:'yes', ack:false, matted:'no', who:'adult', age:null, notes:'', weeks:'w46', where:'home', zip:''};
 
   var HOME = [33.983,-84.323];
-  S.travel = {free:20, to1:40, fee1:40, to2:40, fee2:40, waiveHr:99};
-  var ZIPS = {30002:[33.772,-84.261],30004:[34.112,-84.302],30005:[34.078,-84.228],30008:[33.897,-84.592],30009:[34.077,-84.303],30011:[34.019,-83.826],30012:[33.719,-84.002],30013:[33.644,-83.968],30014:[33.529,-83.85],30016:[33.515,-83.863],30017:[33.89,-83.963],30019:[33.988,-83.879],30021:[33.81,-84.239],30022:[34.027,-84.242],30024:[34.042,-84.026],30025:[33.679,-83.683],30028:[34.29,-84.18],30030:[33.77,-84.295],30032:[33.741,-84.263],30033:[33.812,-84.282],30034:[33.695,-84.249],30035:[33.728,-84.214],30038:[33.682,-84.161],30039:[33.818,-84.023],30040:[34.232,-84.158],30041:[34.204,-84.103],30043:[34.003,-84.013],30044:[33.942,-84.071],30045:[33.937,-83.957],30046:[33.95,-83.994],30047:[33.866,-84.073],30052:[33.877,-83.897],30054:[33.671,-83.874],30058:[33.736,-84.101],30060:[33.938,-84.54],30062:[34.002,-84.463],30064:[33.934,-84.608],30066:[34.038,-84.504],30067:[33.928,-84.473],30068:[33.968,-84.439],30071:[33.938,-84.197],30073:[33.7,-84.25],30075:[34.041,-84.386],30076:[34.021,-84.31],30078:[33.864,-84.008],30079:[33.793,-84.258],30080:[33.88,-84.502],30082:[33.863,-84.538],30083:[33.794,-84.202],30084:[33.857,-84.216],30087:[33.808,-84.17],30088:[33.758,-84.18],30090:[33.953,-84.547],30092:[33.97,-84.222],30093:[33.906,-84.184],30094:[33.611,-84.068],30096:[33.984,-84.153],30097:[34.026,-84.147],30101:[34.076,-84.648],30102:[34.071,-84.589],30106:[33.837,-84.631],30107:[34.339,-84.376],30114:[34.251,-84.491],30115:[34.199,-84.42],30122:[33.766,-84.647],30126:[33.833,-84.603],30127:[33.913,-84.686],30134:[33.761,-84.748],30135:[33.699,-84.745],30141:[33.867,-84.77],30144:[34.029,-84.605],30152:[33.995,-84.654],30168:[33.784,-84.595],30188:[34.106,-84.512],30189:[34.128,-84.572],30213:[33.565,-84.581],30236:[33.524,-84.359],30238:[33.494,-84.38],30252:[33.477,-84.055],30253:[33.451,-84.154],30260:[33.585,-84.325],30268:[33.524,-84.679],30273:[33.581,-84.278],30274:[33.553,-84.4],30281:[33.563,-84.216],30288:[33.637,-84.337],30291:[33.583,-84.55],30294:[33.617,-84.294],30296:[33.567,-84.436],30297:[33.611,-84.374],30303:[33.752,-84.389],30304:[33.848,-84.429],30305:[33.832,-84.385],30306:[33.786,-84.351],30307:[33.769,-84.336],30308:[33.772,-84.376],30309:[33.798,-84.388],30310:[33.728,-84.423],30311:[33.723,-84.47],30312:[33.747,-84.378],30313:[33.768,-84.394],30314:[33.756,-84.425],30315:[33.705,-84.381],30316:[33.722,-84.334],30317:[33.75,-84.317],30318:[33.786,-84.445],30319:[33.877,-84.334],30324:[33.821,-84.355],30326:[33.848,-84.358],30327:[33.863,-84.42],30328:[33.934,-84.396],30329:[33.827,-84.325],30331:[33.722,-84.52],30336:[33.741,-84.555],30337:[33.643,-84.462],30338:[33.967,-84.325],30339:[33.871,-84.463],30340:[33.899,-84.254],30341:[33.891,-84.276],30342:[33.884,-84.376],30344:[33.692,-84.448],30345:[33.845,-84.281],30346:[33.925,-84.338],30349:[33.605,-84.481],30350:[33.983,-84.323],30354:[33.667,-84.39],30360:[33.934,-84.266],30518:[34.112,-83.996],30519:[34.08,-83.931],30542:[34.182,-83.902],30548:[34.087,-83.78]};
+  S.travel = {free:20, max:40, fee:40};
+  var ZIPS = {30002:[33.772,-84.261],30004:[34.112,-84.302],30005:[34.078,-84.228],30008:[33.897,-84.592],30009:[34.077,-84.303],30011:[34.019,-83.826],30012:[33.719,-84.002],30013:[33.644,-83.968],30014:[33.529,-83.85],30016:[33.515,-83.863],30017:[33.89,-83.963],30019:[33.988,-83.879],30021:[33.81,-84.239],30022:[34.027,-84.242],30024:[34.042,-84.026],30025:[33.679,-83.683],30028:[34.29,-84.18],30030:[33.77,-84.295],30032:[33.741,-84.263],30033:[33.812,-84.282],30034:[33.695,-84.249],30035:[33.728,-84.214],30038:[33.682,-84.161],30039:[33.818,-84.023],30040:[34.232,-84.158],30041:[34.204,-84.103],30043:[34.003,-84.013],30044:[33.942,-84.071],30045:[33.937,-83.957],30046:[33.95,-83.994],30047:[33.866,-84.073],30052:[33.877,-83.897],30054:[33.671,-83.874],30058:[33.736,-84.101],30060:[33.938,-84.54],30062:[34.002,-84.463],30064:[33.934,-84.608],30066:[34.038,-84.504],30067:[33.928,-84.473],30068:[33.968,-84.439],30071:[33.938,-84.197],30073:[33.7,-84.25],30075:[34.041,-84.386],30076:[34.021,-84.31],30078:[33.864,-84.008],30079:[33.793,-84.258],30080:[33.88,-84.502],30082:[33.863,-84.538],30083:[33.794,-84.202],30084:[33.857,-84.216],30087:[33.808,-84.17],30088:[33.758,-84.18],30090:[33.953,-84.547],30092:[33.97,-84.222],30093:[33.906,-84.184],30094:[33.611,-84.068],30096:[33.984,-84.153],30097:[34.026,-84.147],30101:[34.076,-84.648],30102:[34.071,-84.589],30106:[33.837,-84.631],30107:[34.339,-84.376],30114:[34.251,-84.491],30115:[34.199,-84.42],30122:[33.766,-84.647],30126:[33.833,-84.603],30127:[33.913,-84.686],30134:[33.761,-84.748],30135:[33.699,-84.745],30141:[33.867,-84.77],30144:[34.029,-84.605],30152:[33.995,-84.654],30168:[33.784,-84.595],30188:[34.106,-84.512],30189:[34.128,-84.572],30213:[33.565,-84.581],30236:[33.524,-84.359],30238:[33.494,-84.38],30252:[33.477,-84.055],30253:[33.451,-84.154],30260:[33.585,-84.325],30268:[33.524,-84.679],30273:[33.581,-84.278],30274:[33.553,-84.4],30281:[33.563,-84.216],30288:[33.637,-84.337],30291:[33.583,-84.55],30294:[33.617,-84.294],30296:[33.567,-84.436],30297:[33.611,-84.374],30303:[33.752,-84.389],30304:[33.848,-84.429],30305:[33.832,-84.385],30306:[33.786,-84.351],30307:[33.769,-84.336],30308:[33.772,-84.376],30309:[33.798,-84.388],30310:[33.728,-84.423],30311:[33.723,-84.47],30312:[33.747,-84.378],30313:[33.768,-84.394],30314:[33.756,-84.425],30315:[33.705,-84.381],30316:[33.722,-84.334],30317:[33.75,-84.317],30318:[33.786,-84.445],30319:[33.877,-84.334],30324:[33.821,-84.355],30326:[33.848,-84.358],30327:[33.863,-84.42],30328:[33.934,-84.396],30329:[33.827,-84.325],30331:[33.722,-84.52],30336:[33.741,-84.555],30337:[33.643,-84.462],30338:[33.967,-84.325],30339:[33.871,-84.463],30340:[33.899,-84.254],30341:[33.891,-84.276],30342:[33.884,-84.376],30344:[33.692,-84.448],30345:[33.845,-84.281],30346:[33.925,-84.338],30349:[33.605,-84.481],30350:[33.983,-84.323],30354:[33.667,-84.39],30360:[33.934,-84.266],30518:[34.112,-83.996],30519:[34.08,-83.931],30542:[34.182,-83.902],30548:[34.087,-83.78],
+    // Additional local ZIP areas: U.S. Census Bureau 2025 ZCTA Gazetteer internal points (within 50 mi).
+    30018:[33.71689,-83.804251],30055:[33.497411,-83.749784],30070:[33.573282,-83.895589],30072:[33.79141,-84.204844],30103:[34.363242,-84.920192],30104:[34.088874,-85.070382],
+    30110:[33.739243,-85.135434],30111:[33.831787,-84.655039],30116:[33.539118,-84.99561],30120:[34.175229,-84.860036],30121:[34.211854,-84.77693],30132:[33.977608,-84.851541],
+    30137:[34.116556,-84.7657],30139:[34.43241,-84.705639],30143:[34.462756,-84.425227],30145:[34.24566,-84.985878],30148:[34.459795,-84.263352],30153:[33.973822,-85.052856],
+    30157:[33.884746,-84.871949],30171:[34.363361,-84.727439],30173:[34.133121,-85.153505],30175:[34.534915,-84.526711],30177:[34.407136,-84.374],30178:[34.09551,-84.971046],
+    30179:[33.781553,-85.014782],30180:[33.718878,-84.918801],30183:[34.338804,-84.602425],30184:[34.252062,-84.741056],30185:[33.519802,-84.918098],30187:[33.652761,-84.856249],
+    30214:[33.490464,-84.485997],30215:[33.391613,-84.456432],30223:[33.288794,-84.279919],30228:[33.400608,-84.307728],30234:[33.332567,-84.025298],30248:[33.35046,-84.109119],
+    30250:[33.434846,-84.306078],30265:[33.418686,-84.713164],30269:[33.393891,-84.569301],30272:[33.623122,-84.501756],30275:[33.430654,-84.867864],30277:[33.375308,-84.649196],
+    30284:[33.340288,-84.288571],30289:[33.323596,-84.633698],30290:[33.476407,-84.589704],30322:[33.794605,-84.325247],30332:[33.777618,-84.404348],30334:[33.748652,-84.387894],
+    30363:[33.791478,-84.398892],30501:[34.319037,-83.814399],30504:[34.266502,-83.888646],30506:[34.346938,-83.895627],30507:[34.264685,-83.769391],30517:[34.130296,-83.797289],
+    30527:[34.480907,-83.781838],30533:[34.570958,-84.013764],30534:[34.4311,-84.144329],30536:[34.652002,-84.359442],30539:[34.680607,-84.470127],30543:[34.302214,-83.657973],
+    30549:[34.107959,-83.577478],30554:[34.398088,-83.661905],30558:[34.264049,-83.566829],30564:[34.463965,-83.889312],30566:[34.238656,-83.896897],30567:[34.180798,-83.676554],
+    30575:[34.207646,-83.713471],30597:[34.527577,-83.984589],30620:[33.929472,-83.758457],30622:[33.921282,-83.53083],30623:[33.728681,-83.513005],30641:[33.769567,-83.56475],
+    30655:[33.780196,-83.692512],30656:[33.862137,-83.716175],30663:[33.615505,-83.600295],30666:[33.962087,-83.584602],30680:[33.995173,-83.697488],30734:[34.532803,-84.714882]
+  };
   var zipError = false;
   function miles(z){ var p = ZIPS[z]; if(!p) return null; var r = Math.PI/180, dLa=(p[0]-HOME[0])*r, dLo=(p[1]-HOME[1])*r; var h = Math.sin(dLa/2)*Math.sin(dLa/2) + Math.cos(HOME[0]*r)*Math.cos(p[0]*r)*Math.sin(dLo/2)*Math.sin(dLo/2); return 3958.8*2*Math.asin(Math.sqrt(h)); }
-  function waived(){ var hi = roundHalf(calc().total*(A.style==='sewin'?1:S.highFactor)); return hi >= S.travel.waiveHr*60; }
   function travel(){
     var m = miles(A.zip), t = S.travel;
-    if(m===null) return {ok:false, miles:null, fee:0};
-    if(m<=t.free) return {ok:true, miles:m, fee:0};
-    if(m<=t.to1) return {ok:true, miles:m, fee:(waived()?0:t.fee1)};
-    if(m<=t.to2) return {ok:true, miles:m, fee:(waived()?0:t.fee2)};
-    return {ok:false, miles:m, fee:0};
+    if(m===null) return {band:'unconfirmed', fee:null};
+    if(m<=t.free) return {band:'included', fee:0};
+    if(m<=t.max) return {band:'extended', fee:t.fee};
+    return {band:'outside', fee:null};
   }
-  function travelNote(){
-    var t = travel();
-    if(t.ok && t.fee===0 && t.miles>S.travel.free) return '<p class="note">Travel is on us for a visit this long, so there is no long-distance fee.</p>';
-    if(t.ok && t.fee>0) return '<p class="note">Your estimate includes a '+money(t.fee)+' round-trip travel fee for your ZIP code, since you are 20 to 40 miles from us.</p>';
-    if(!t.ok) return '<div class="msg">Your ZIP code is a little outside our current area. Send your estimate and we will reach out about options.</div>';
+  function travelNote(t){
+    if(t.band==='extended') return '<p class="note">Your estimate includes a flat '+money(t.fee)+' round-trip travel fee.</p>';
+    if(t.band==='outside') return '<div class="msg">Your ZIP code is outside our current service area. You can still send us your estimate. We’ll let you know if we can make the trip and what travel would cost.</div>';
+    if(t.band==='unconfirmed') return '<div class="msg">We couldn’t confirm service for that ZIP code. Send us your estimate and we’ll check whether we can come to you and what travel would cost.</div>';
     return '';
   }
   var BOOK_BASE = 'https://api.leadconnectorhq.com/widget/bookings/';
@@ -164,11 +176,13 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
     p.push('Location: ' + LABELS.where[A.where]);
     p.push('ZIP: ' + A.zip);
     p.push('Estimate: ' + (e.lowMin===e.highMin ? fmt(e.lowMin) : fmt(e.lowMin) + ' to ' + fmt(e.highMin)) + ', ' + (e.lowPrice===e.highPrice ? money(e.lowPrice) : money(e.lowPrice) + ' to ' + money(e.highPrice)));
+    if(e.travel.band==='extended') p.push('Travel: '+money(e.travel.fee)+' round trip included in estimate');
+    if(e.travel.fee===null) p.push('Travel: not included; '+(e.travel.band==='outside' ? 'outside service area' : 'ZIP not confirmed')+'; confirm availability and any fee');
     if(A.notes && A.notes.trim()) p.push('Notes: ' + A.notes.trim().slice(0,200));
     return p.join(' | ');
   }
   function holdMin(min){ return Math.max(120, min); }
-  function bookUrl(min){ var m = holdMin(min); var e = estimate(); var rl = Math.max(0, Math.round(e.lowPrice - firstHourPrice())), rh = Math.max(0, Math.round(e.highPrice - firstHourPrice())); return (BOOK[m] && travel().ok) ? 'https://refreshedhair.com/book?hrs=' + (m/60) + '&rem=' + rl + '-' + rh + '&tot=' + Math.round(e.lowPrice) + '-' + Math.round(e.highPrice) + '&estimate_summary=' + encodeURIComponent(summaryText()) : null; }
+  function bookUrl(e){ var m = holdMin(e.highMin); var rl = Math.max(0, Math.round(e.lowPrice - firstHourPrice())), rh = Math.max(0, Math.round(e.highPrice - firstHourPrice())); return (BOOK[m] && e.travel.fee!==null) ? 'https://refreshedhair.com/book?hrs=' + (m/60) + '&rem=' + rl + '-' + rh + '&tot=' + Math.round(e.lowPrice) + '-' + Math.round(e.highPrice) + '&estimate_summary=' + encodeURIComponent(summaryText()) : null; }
   function saveUrl(){ return SAVE_URL + '?estimate_summary=' + encodeURIComponent(summaryText()) + (A.zip ? '&postal_code=' + A.zip : '') + (AM_ID ? '&am_id=' + encodeURIComponent(AM_ID) + '&referred_by=' + encodeURIComponent(AM_ID) : ''); }
   function waitUrl(){ return WAIT_URL + '?estimate_summary=' + encodeURIComponent(summaryText()) + (A.zip ? '&postal_code=' + A.zip : ''); }
   var STEPS = [];
@@ -191,7 +205,8 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
     if(zipError) return '<span style="color:#b3261e">Please enter a 5 digit ZIP code to continue.</span>';
     if(!/^\d{5}$/.test(A.zip)) return '';
     var t = travel();
-    if(!t.ok) return 'That ZIP code is outside our current area. You can still finish your estimate and we will reach out about options.';
+    if(t.band==='outside') return 'That ZIP code is outside our current area. You can still finish your estimate and send it to us to ask about options.';
+    if(t.band==='unconfirmed') return 'We couldn’t confirm service for that ZIP code. You can still finish your estimate and send it to us so we can check.';
     return t.fee>0 ? 'We serve your area. A flat '+money(t.fee)+' round-trip travel fee applies and is included in your estimate.' : 'We serve your area, and travel is included.';
   }
   function firstHourPrice(){ return S.firstHour * (1 - S.saleOff); }
@@ -212,8 +227,10 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
     var c = calc();
     var flat = (A.style==='sewin');
     var lowMin = roundHalf(c.total*(flat?1:S.lowFactor)), highMin = roundHalf(c.total*(flat?1:S.highFactor));
-    var tf = travel().fee;
-    return {c:c, lowMin:lowMin, highMin:highMin, lowPrice:price(lowMin)+tf, highPrice:price(highMin)+tf};
+    var t = travel();
+    // With no confirmed travel price, only calculate the service subtotal.
+    var feeIncluded = t.fee===null ? 0 : t.fee;
+    return {c:c, lowMin:lowMin, highMin:highMin, lowPrice:price(lowMin)+feeIncluded, highPrice:price(highMin)+feeIncluded, travel:t};
   }
 
   var card = document.getElementById('card');
@@ -307,7 +324,7 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
         + opt('weeks','w8','8 weeks or more')
         + '</div>';
     } else if(id==='zip'){
-      html = head(step,'What is the ZIP code where we will come to you?','We come to you within 20 miles of Sandy Springs, and travel is included. Homes 20 to 40 miles out are welcome too, with a flat $40 round-trip travel fee.')
+      html = head(step,'What is the ZIP code where we will come to you?','There's no travel fee if you're within 20 miles of ZIP code 30350. If you're more than 20 miles away but still within 40 miles, we'll add a flat $40 to your estimate. We estimate distance using your ZIP code.')
         + '<div><label for="zip" class="help">ZIP code</label><br><input id="zip" type="text" inputmode="numeric" maxlength="5" autocomplete="postal-code" value="'+A.zip+'" style="font:800 28px var(--body);width:180px;padding:10px 14px;border:2px solid var(--line);border-radius:14px;color:var(--ink);background:var(--white)"></div>'
         + '<p class="note" id="zipmsg" aria-live="polite">'+zipMsg()+'</p>';
     } else if(id==='where'){
@@ -341,9 +358,9 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
   }
 
   function bookCallout(e){
-    var url = bookUrl(e.highMin);
+    var url = bookUrl(e);
     var btn = 'style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;margin-top:6px" target="_blank" rel="noopener"';
-    if(url) return '<div class="deposit"><b>Ready to book?</b><span class="note">Visits open Friday, January 15, 2027. We\'ll hold '+fmt(holdMin(e.highMin))+' for you. Pick your day and time, and pay '+money(firstHourPrice())+' for your first hour to hold your spot. Any extra time is billed after your visit, only if we need it, and we\'ll give you a heads up first.</span><a class="btn primary" '+btn+' href="'+url+'">Select a date and book</a></div>';
+    if(url) return '<div class="deposit"><b>Ready to book?</b><span class="note">Visits open Friday, January 15, 2027. We\'ll hold '+fmt(holdMin(e.highMin))+' for you. Pick your day and time, and pay '+money(firstHourPrice())+' for your first hour to hold your spot. Any extra time is billed after your visit, only if we need it, and we\'ll give you a heads up first.'+(e.travel.band==='extended' ? ' Your '+money(e.travel.fee)+' travel fee is included in the estimate and is part of the balance after your visit.' : '')+'</span><a class="btn primary" '+btn+' href="'+url+'">Select a date and book</a></div>';
     return '<div class="deposit"><b>Let\'s find a way to get you in</b><span class="note">We\'ll look at your estimate and reach out with options for your visit. Send it over and we\'ll take it from there.</span><a class="btn primary" '+btn+' href="'+waitUrl()+'">Send my estimate</a></div>';
   }
   function saveCallout(){
@@ -353,11 +370,12 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
     var e = estimate();
     var timeTxt = e.lowMin===e.highMin ? fmt(e.lowMin) : fmt(e.lowMin) + ' to ' + fmt(e.highMin);
     var priceTxt = e.lowPrice===e.highPrice ? money(e.lowPrice) : money(e.lowPrice) + ' to ' + money(e.highPrice);
+    var serviceOnly = e.travel.fee===null;
     card.innerHTML = '<div class="progress" aria-hidden="true"><i style="width:100%"></i></div>'
-      + '<div class="result"><h1>Here is your estimated price</h1>'
-      + '<div class="big"><div class="tile"><small>LIKELY TIME</small><b>'+timeTxt+'</b></div><div class="tile"><small>ESTIMATED PRICE</small><b>'+priceTxt+'</b></div></div>'
-      + '<p class="note">Here\'s how it works. Your first hour at your home is '+money(firstHourPrice())+', with travel within our area, products and equipment included. After that it\'s '+money(S.extraHalf)+' for each additional half hour. This is an estimate, and we\'ll do our best to stay within it. If something unexpected comes up, like matted hair or more braids than estimated, it can take longer, and we\'ll give you a heads up before we add any time.</p>'
-      + travelNote() + bookCallout(e) + saveCallout()
+      + '<div class="result"><h1>'+(serviceOnly ? 'Here is your service estimate' : 'Here is your estimated price')+'</h1>'
+      + '<div class="big"><div class="tile"><small>LIKELY TIME</small><b>'+timeTxt+'</b></div><div class="tile"><small>'+(serviceOnly ? 'SERVICE ONLY' : 'ESTIMATED PRICE')+'</small><b>'+priceTxt+'</b>'+(serviceOnly ? '<small>Travel not included</small>' : '')+'</div></div>'
+      + '<p class="note">Here\'s how it works. Your first hour at your home is '+money(firstHourPrice())+', with products and equipment included. After that it\'s '+money(S.extraHalf)+' for each additional half hour. This is an estimate, and we\'ll do our best to stay within it. If something unexpected comes up, like matted hair or more braids than estimated, it can take longer, and we\'ll give you a heads up before we add any time.</p>'
+      + travelNote(e.travel) + bookCallout(e) + (serviceOnly ? '' : saveCallout())
       + '<div class="nav"><button class="btn ghost" data-act="back" type="button">Back</button><button class="btn ghost" data-act="restart" type="button">Start over</button></div>'
       
       
