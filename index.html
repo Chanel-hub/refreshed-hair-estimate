@@ -74,6 +74,35 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
 @media (max-width:460px){.big{grid-template-columns:1fr}.card{padding:20px}}
 @media (prefers-reduced-motion:reduce){.progress i{transition:none}}
 </style>
+<script>
+/* Refreshed Hair estimate step tracking (Dec 12, 2026).
+   Anonymous funnel events only: no name, email, phone, ZIP, or notes are ever sent.
+   The parent page (refreshedhair.com/estimate) already fires Meta PageView, and this
+   widget runs in a cross-origin iframe, so the pixel is initialized here and only
+   custom events are sent, with no second PageView. The same events are pushed to
+   window.dataLayer so a future GA4 tag can pick them up with no code change. */
+window.dataLayer = window.dataLayer || [];
+(function(){
+  if(!window.fbq){
+    var n = window.fbq = function(){ n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+    if(!window._fbq) window._fbq = n;
+    n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
+    var t = document.createElement('script'); t.async = true;
+    t.src = 'https://connect.facebook.net/en_US/fbevents.js';
+    var s0 = document.getElementsByTagName('script')[0]; s0.parentNode.insertBefore(t, s0);
+  }
+  fbq('init', '1081606511882944');
+})();
+window.__rhTrack = function(name, params){
+  params = params || {};
+  try { fbq('trackCustom', name, params); } catch(e){}
+  try {
+    var dl = {event: name};
+    for(var k in params) dl[k] = params[k];
+    window.dataLayer.push(dl);
+  } catch(e){}
+};
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -192,6 +221,33 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
   }
   setSteps();
   var step = 0, sent = false, ackError = false;
+  /* Step tracking state: each event fires once per page session per key, so
+     going Back and Next again does not inflate the funnel counts. */
+  var trackStarted = false, trackStepsDone = {}, trackPriceKey = '';
+  function track(name, params){ if(window.__rhTrack) window.__rhTrack(name, params); }
+  function trackStart(){
+    if(trackStarted) return; trackStarted = true;
+    track('EstimateStarted', {style: A.style, total_steps: STEPS.length});
+  }
+  function trackStepDone(id, n){
+    if(trackStepsDone[id]) return; trackStepsDone[id] = true;
+    track('EstimateStepCompleted', {step_name: id, step_number: n + 1, total_steps: STEPS.length, style: A.style});
+  }
+  function priceBucket(high){
+    if(high < 150) return 'under_150';
+    if(high < 200) return '150_199';
+    if(high < 250) return '200_249';
+    if(high < 300) return '250_299';
+    if(high < 400) return '300_399';
+    return '400_plus';
+  }
+  function trackPriceViewed(e){
+    var band = e.travel.band === 'included' ? 'in' : e.travel.band === 'extended' ? 'mid' : e.travel.band === 'outside' ? 'out' : 'unconfirmed';
+    var bucket = priceBucket(e.highPrice);
+    var key = band + '|' + bucket + '|' + A.style;
+    if(key === trackPriceKey) return; trackPriceKey = key;
+    track('EstimatePriceViewed', {travel_band: band, price_range_bucket: bucket, style: A.style});
+  }
 
   function calc(){
     var trim = (A.ext==='yes') ? S.trim : 0;
@@ -324,7 +380,7 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
         + opt('weeks','w8','8 weeks or more')
         + '</div>';
     } else if(id==='zip'){
-      html = head(step,'What is the ZIP code where we will come to you?','There's no travel fee if you're within 20 miles of ZIP code 30350. If you're more than 20 miles away but still within 40 miles, we'll add a flat $40 to your estimate. We estimate distance using your ZIP code.')
+      html = head(step,'What is the ZIP code where we will come to you?','There\'s no travel fee if you\'re within 20 miles of ZIP code 30350. If you\'re more than 20 miles away but still within 40 miles, we\'ll add a flat $40 to your estimate. We estimate distance using your ZIP code.')
         + '<div><label for="zip" class="help">ZIP code</label><br><input id="zip" type="text" inputmode="numeric" maxlength="5" autocomplete="postal-code" value="'+A.zip+'" style="font:800 28px var(--body);width:180px;padding:10px 14px;border:2px solid var(--line);border-radius:14px;color:var(--ink);background:var(--white)"></div>'
         + '<p class="note" id="zipmsg" aria-live="polite">'+zipMsg()+'</p>';
     } else if(id==='where'){
@@ -360,14 +416,15 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
   function bookCallout(e){
     var url = bookUrl(e);
     var btn = 'style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;margin-top:6px" target="_blank" rel="noopener"';
-    if(url) return '<div class="deposit"><b>Ready to book?</b><span class="note">Visits open Friday, January 15, 2027. We\'ll hold '+fmt(holdMin(e.highMin))+' for you. Pick your day and time, and pay '+money(firstHourPrice())+' for your first hour to hold your spot. Any extra time is billed after your visit, only if we need it, and we\'ll give you a heads up first.'+(e.travel.band==='extended' ? ' Your '+money(e.travel.fee)+' travel fee is included in the estimate and is part of the balance after your visit.' : '')+'</span><a class="btn primary" '+btn+' href="'+url+'">Select a date and book</a></div>';
-    return '<div class="deposit"><b>Let\'s find a way to get you in</b><span class="note">We\'ll look at your estimate and reach out with options for your visit. Send it over and we\'ll take it from there.</span><a class="btn primary" '+btn+' href="'+waitUrl()+'">Send my estimate</a></div>';
+    if(url) return '<div class="deposit"><b>Ready to book?</b><span class="note">Visits open Friday, January 15, 2027. We\'ll hold '+fmt(holdMin(e.highMin))+' for you. Pick your day and time, and pay '+money(firstHourPrice())+' for your first hour to hold your spot. Any extra time is billed after your visit, only if we need it, and we\'ll give you a heads up first.'+(e.travel.band==='extended' ? ' Your '+money(e.travel.fee)+' travel fee is included in the estimate and is part of the balance after your visit.' : '')+'</span><a class="btn primary" '+btn+' data-track="EstimateBookClicked" href="'+url+'">Select a date and book</a></div>';
+    return '<div class="deposit"><b>Let\'s find a way to get you in</b><span class="note">We\'ll look at your estimate and reach out with options for your visit. Send it over and we\'ll take it from there.</span><a class="btn primary" '+btn+' data-track="EstimateSendClicked" href="'+waitUrl()+'">Send my estimate</a></div>';
   }
   function saveCallout(){
-    return '<div class="deposit"><b>Not ready to book yet?</b><span class="note">Tell us where to send your estimate and we\'ll email it to you, so you can come back to it anytime.</span><a class="btn ghost" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;margin-top:6px" target="_blank" rel="noopener" href="'+saveUrl()+'">Send me my price</a></div>';
+    return '<div class="deposit"><b>Not ready to book yet?</b><span class="note">Tell us where to send your estimate and we\'ll email it to you, so you can come back to it anytime.</span><a class="btn ghost" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;margin-top:6px" target="_blank" rel="noopener" data-track="EstimateSaveClicked" href="'+saveUrl()+'">Send me my price</a></div>';
   }
   function renderResult(){
     var e = estimate();
+    trackPriceViewed(e);
     var timeTxt = e.lowMin===e.highMin ? fmt(e.lowMin) : fmt(e.lowMin) + ' to ' + fmt(e.highMin);
     var priceTxt = e.lowPrice===e.highPrice ? money(e.lowPrice) : money(e.lowPrice) + ' to ' + money(e.highPrice);
     var serviceOnly = e.travel.fee===null;
@@ -385,6 +442,7 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
   function render(){ var iv=document.getElementById('intro'); if(iv) iv.style.display = (step===0) ? '' : 'none'; if(step>=STEPS.length) renderResult(); else renderStep(); }
 
   card.addEventListener('change', function(ev){
+    trackStart();
     var t = ev.target;
     if(t.id==='ack'){ A.ack = t.checked; ackError = false; return; }
     if(t.type==='radio'){
@@ -399,6 +457,7 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
     }
   });
   card.addEventListener('input', function(ev){
+    trackStart();
     if(ev.target.id==='notes'){ A.notes = ev.target.value; return; }
     if(ev.target.id==='zip'){ A.zip = ev.target.value.replace(/\D/g,'').slice(0,5); zipError = false; var zm = document.getElementById('zipmsg'); if(zm) zm.innerHTML = zipMsg(); return; }
     if(ev.target.id==='count'){
@@ -408,13 +467,17 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
     }
   });
   card.addEventListener('click', function(ev){
+    var cta = ev.target.closest('[data-track]');
+    if(cta){ var ce = estimate(); track(cta.dataset.track, {travel_band: ce.travel.band === 'included' ? 'in' : ce.travel.band === 'extended' ? 'mid' : ce.travel.band === 'outside' ? 'out' : 'unconfirmed', price_range_bucket: priceBucket(ce.highPrice), style: A.style}); return; }
     var b = ev.target.closest('[data-act],[data-n]'); if(!b) return;
+    trackStart();
     if(b.dataset.ns){ A.count = 2; A.bundleUnsure = true; renderStep(); return; }
     if(b.dataset.n){ A.count = parseInt(b.dataset.n,10); A.bundleUnsure = false; renderStep(); return; }
     var act = b.dataset.act;
     if(act==='next'){
       if(STEPS[step]==='zip' && !/^\d{5}$/.test(A.zip)){ zipError = true; var zm2 = document.getElementById('zipmsg'); if(zm2) zm2.innerHTML = zipMsg(); return; }
       if(STEPS[step]==='detangle' && A.detangle==='no' && !A.ack){ ackError = true; renderStep(); return; }
+      trackStepDone(STEPS[step], step);
       step++; sent=false; render();
     }
     else if(act==='back'){ step=Math.max(0,step-1); render(); }
@@ -422,6 +485,7 @@ input[type=number]:focus{outline:3px solid var(--plum);outline-offset:2px;border
     try{ parent.postMessage({rhScrollTop:true},'*'); }catch(x){}
   });
 
+  track('EstimateWidgetViewed', {total_steps: STEPS.length});
   render();
   function tellParent(){ try{ parent.postMessage({rhHeight: document.documentElement.scrollHeight},'*'); }catch(x){} }
   setInterval(tellParent, 400);
