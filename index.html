@@ -26,6 +26,9 @@ body{padding:24px 16px 48px}
 .intro{display:flex;flex-direction:column;gap:6px}
 .intro p{margin:0;font-size:17px}
 .intro .area{font-size:14px;color:var(--muted)}
+.introrow{display:flex;gap:16px;align-items:center}
+.introrow img{width:104px;height:104px;border-radius:18px;object-fit:cover;flex:none;border:1px solid var(--line)}
+@media (max-width:460px){.introrow img{width:84px;height:84px;border-radius:16px}}
 .brand{display:flex;align-items:center;gap:10px}
 .brand span{font-family:var(--body);font-weight:800;font-size:22px;letter-spacing:-.2px;color:var(--ink)}
 .brand b{color:var(--plum)}
@@ -116,9 +119,12 @@ window.__rhTrack = function(name, params){
       <a href="tel:+14708353225">Questions? 470-835-3225</a>
     </nav>
   </div>
+  <div class="introrow" id="introrow">
+  <img src="img/chanel-at-work.jpg" width="104" height="104" alt="Chanel taking braids down at a client's home" loading="eager">
   <div class="intro" id="intro">
     <p>We come to your home and take out your braids, sew-ins, and quick weaves. Answer a few quick questions to see your price.</p>
     <p class="area">There's no travel fee if you're within 20 miles of ZIP code 30350. If you're more than 20 miles away but still within 40 miles, we'll add a flat $40 to your estimate. Not sure if you're in range? Just ask.</p>
+  </div>
   </div>
   <div class="card" id="card" aria-live="polite"></div>
 </div>
@@ -439,7 +445,7 @@ window.__rhTrack = function(name, params){
       + recap() + '</div>';
   }
 
-  function render(){ var iv=document.getElementById('intro'); if(iv) iv.style.display = (step===0) ? '' : 'none'; if(step>=STEPS.length) renderResult(); else renderStep(); }
+  function render(){ var iv=document.getElementById('introrow'); if(iv) iv.style.display = (step===0) ? '' : 'none'; if(step>=STEPS.length) renderResult(); else renderStep(); }
 
   card.addEventListener('change', function(ev){
     trackStart();
